@@ -1,60 +1,38 @@
 import 'package:get/get.dart';
-import 'package:mobile/app/models/color_result.dart';
 import 'package:mobile/app/models/history_item.dart';
-import 'package:mobile/app/routes/app_routes.dart';
-import 'package:mobile/app/services/firestore_service.dart';
+import 'package:mobile/app/services/history_service.dart';
 
-/// Controller untuk Halaman Riwayat Pemindaian Pakaian (Firestore History).
+/// Controller Halaman Riwayat Pemindaian.
 class HistoryController extends GetxController {
-  final FirestoreService _firestoreService = Get.find<FirestoreService>();
+  final HistoryService _historyService = Get.find<HistoryService>();
 
-  final RxList<HistoryItem> histories = <HistoryItem>[].obs;
-  final RxBool isLoading = true.obs;
+  final RxString selectedFilter = 'Semua'.obs; // 'Semua', 'warm', 'cool', 'neutral'
 
-  bool get isFirebaseAvailable => _firestoreService.isFirebaseAvailable;
+  List<HistoryItem> get allHistories => _historyService.histories;
+
+  List<HistoryItem> get filteredHistories {
+    final filter = selectedFilter.value.toLowerCase();
+    if (filter == 'semua') {
+      return allHistories;
+    }
+    return allHistories.where((h) => h.undertone.toLowerCase() == filter).toList();
+  }
 
   @override
   void onInit() {
     super.onInit();
-    bindHistories();
+    _historyService.streamHistories();
   }
 
-  void bindHistories() {
-    isLoading.value = true;
-    _firestoreService.streamHistories().listen(
-      (list) {
-        histories.assignAll(list);
-        isLoading.value = false;
-      },
-      onError: (err) {
-        isLoading.value = false;
-      },
-    );
+  void setFilter(String filter) {
+    selectedFilter.value = filter;
   }
 
-  Future<void> refreshHistories() async {
-    isLoading.value = true;
-    final list = await _firestoreService.fetchHistories();
-    histories.assignAll(list);
-    isLoading.value = false;
+  void refreshHistories() {
+    _historyService.streamHistories();
   }
 
-  /// Membuka kembali detail riwayat pada Halaman Hasil (ResultView)
-  void openDetail(HistoryItem item) {
-    final analyzeResult = AnalyzeResult(
-      success: true,
-      detected: item.detected,
-      suitability: item.suitability,
-      recommendations: item.recommendations,
-      message: null,
-    );
-
-    Get.toNamed(
-      Routes.RESULT,
-      arguments: {
-        'analyzeResult': analyzeResult,
-        'undertone': item.undertone,
-      },
-    );
+  Future<void> deleteHistory(HistoryItem item) async {
+    await _historyService.deleteHistory(item);
   }
 }

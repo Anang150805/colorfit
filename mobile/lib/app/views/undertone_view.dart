@@ -3,165 +3,144 @@ import 'package:get/get.dart';
 import 'package:mobile/app/controllers/undertone_controller.dart';
 import 'package:mobile/app/core/constants.dart';
 import 'package:mobile/app/core/theme.dart';
+import 'package:mobile/app/core/utils.dart';
+import 'package:mobile/app/widgets/app_card.dart';
+import 'package:mobile/app/widgets/gradient_background.dart';
+import 'package:mobile/app/widgets/primary_button.dart';
 
-/// Halaman 2: Pemilihan Undertone Kulit (Warm, Cool, Neutral).
+/// Halaman Pilih Undertone sesuai Mockup.
+/// Menampilkan kartu Warm, Cool, Neutral beserta detail ciri kulit, perhiasan, dan pembuluh darah.
 class UndertoneView extends GetView<UndertoneController> {
   const UndertoneView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pilih Undertone Kulit'),
+        title: const Text('Pilih Undertone'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textNavy, size: 20),
+          onPressed: () => Get.back(),
+        ),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Kenali Karakteristik Kulitmu',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+      body: GradientBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Ketahui Undertone Kulit Anda',
+                  style: TextStyle(
+                    color: AppTheme.textNavy,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Pilih kategori undertone kulitmu berdasarkan panduan ciri urat nadi dan perhiasan di bawah ini:',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.textTheme.bodyMedium?.color?.withOpacity(0.75),
-                  height: 1.4,
+                const SizedBox(height: 6),
+                const Text(
+                  'Pilihan undertone ini menentukan akurasi rekomendasi palet warna pakaian terbaik untuk Anda.',
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 13, height: 1.35),
                 ),
-              ),
-              const SizedBox(height: 20),
-              // Daftar Kartu Undertone Reaktif
-              Expanded(
-                child: ListView(
-                  children: [
-                    _buildUndertoneCard(
-                      context: context,
-                      value: AppConstants.undertoneWarm,
-                      title: 'Warm Undertone',
-                      subTitle: 'Nuansa Hangat & Earthy',
-                      description:
-                          '• Urat nadi tampak kehijauan di bawah cahaya alami.\n'
-                          '• Perhiasan emas tampak lebih serasi dan menyatu.\n'
-                          '• Kulit mudah kecokelatan (tan) saat terpapar sinar matahari.',
-                      colors: [const Color(0xFFCC4E2A), const Color(0xFFE1AD01), const Color(0xFF556B2F)],
-                    ),
-                    const SizedBox(height: 14),
-                    _buildUndertoneCard(
-                      context: context,
-                      value: AppConstants.undertoneCool,
-                      title: 'Cool Undertone',
-                      subTitle: 'Nuansa Dingin & Jewel Tones',
-                      description:
-                          '• Urat nadi tampak kebiruan atau keunguan.\n'
-                          '• Perhiasan perak/silver tampak memukau dan berkilau.\n'
-                          '• Kulit cenderung mudah memerah atau terbakar sinar matahari.',
-                      colors: [const Color(0xFF000080), const Color(0xFF008055), const Color(0xFF800020)],
-                    ),
-                    const SizedBox(height: 14),
-                    _buildUndertoneCard(
-                      context: context,
-                      value: AppConstants.undertoneNeutral,
-                      title: 'Neutral Undertone',
-                      subTitle: 'Nuansa Seimbang & Muted',
-                      description:
-                          '• Urat nadi merupakan campuran antara kehijauan dan kebiruan.\n'
-                          '• Terlihat serasi mengenakan perhiasan emas maupun perak.\n'
-                          '• Sangat fleksibel dan anggun dengan warna-warna lembut (soft).',
-                      colors: [const Color(0xFFDCAE96), const Color(0xFF9CAF88), const Color(0xFF36454F)],
-                    ),
-                  ],
+                const SizedBox(height: 20),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      _buildUndertoneOption(
+                        type: AppConstants.undertoneWarm,
+                        title: 'Warm Undertone',
+                        subtitle: 'Nuansa hangat keemasan',
+                        veinColor: 'Kehijauan atau zaitun',
+                        jewelry: 'Emas (Gold) tampak lebih menyatu',
+                        sunReaction: 'Mudah kecokelatan saat terpapar matahari',
+                        color: AppTheme.accentWarm,
+                      ),
+                      const SizedBox(height: 14),
+                      _buildUndertoneOption(
+                        type: AppConstants.undertoneCool,
+                        title: 'Cool Undertone',
+                        subtitle: 'Nuansa sejuk kemerahan/kebiruan',
+                        veinColor: 'Kebiruan atau ungu',
+                        jewelry: 'Perak (Silver) tampak lebih berkilau',
+                        sunReaction: 'Cenderung mudah kemerahan / terbakar',
+                        color: AppTheme.accentCool,
+                      ),
+                      const SizedBox(height: 14),
+                      _buildUndertoneOption(
+                        type: AppConstants.undertoneNeutral,
+                        title: 'Neutral Undertone',
+                        subtitle: 'Campuran seimbang antara hangat dan sejuk',
+                        veinColor: 'Campuran biru dan kehijauan',
+                        jewelry: 'Emas dan perak sama-sama serasi',
+                        sunReaction: 'Kadang kemerahan lalu kecokelatan',
+                        color: AppTheme.accentNeutral,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              // Tombol Lanjutkan
-              ElevatedButton(
-                onPressed: controller.proceedToPalette,
-                child: const Text('Lanjutkan ke Rekomendasi Warna'),
-              ),
-            ],
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  text: 'Lanjutkan ke Pemindaian',
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: controller.saveAndProceed,
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildUndertoneCard({
-    required BuildContext context,
-    required String value,
+  Widget _buildUndertoneOption({
+    required String type,
     required String title,
-    required String subTitle,
-    required String description,
-    required List<Color> colors,
+    required String subtitle,
+    required String veinColor,
+    required String jewelry,
+    required String sunReaction,
+    required Color color,
   }) {
-    final theme = Theme.of(context);
-
     return Obx(() {
-      final isSelected = controller.selectedUndertone.value == value;
-
-      return InkWell(
-        onTap: () => controller.selectUndertone(value),
-        borderRadius: BorderRadius.circular(16),
+      final isSelected = controller.selectedUndertone.value == type;
+      return GestureDetector(
+        onTap: () => controller.selectUndertone(type),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppTheme.primaryColor.withOpacity(0.08)
-                : theme.cardTheme.color,
-            borderRadius: BorderRadius.circular(16),
+            color: AppTheme.cardBg,
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isSelected ? AppTheme.primaryColor : theme.dividerColor.withOpacity(0.2),
-              width: isSelected ? 2.0 : 1.0,
+              color: isSelected ? AppTheme.primaryGradientStart : AppTheme.cardBorder,
+              width: isSelected ? 2.0 : 1.2,
             ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: AppTheme.primaryColor.withOpacity(0.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    )
-                  ]
-                : null,
+            boxShadow: [
+              BoxShadow(
+                color: isSelected ? AppTheme.primaryGradientStart.withOpacity(0.15) : Colors.black.withOpacity(0.02),
+                blurRadius: isSelected ? 16 : 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  // Radio Indicator
                   Container(
-                    width: 24,
-                    height: 24,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected ? AppTheme.primaryColor : Colors.grey,
-                        width: 2,
-                      ),
+                      color: color.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: isSelected
-                        ? Center(
-                            child: Container(
-                              width: 12,
-                              height: 12,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppTheme.primaryColor,
-                              ),
-                            ),
-                          )
-                        : null,
+                    child: Icon(Icons.circle, color: color, size: 20),
                   ),
                   const SizedBox(width: 12),
-                  // Judul Kartu
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,52 +148,68 @@ class UndertoneView extends GetView<UndertoneController> {
                         Text(
                           title,
                           style: TextStyle(
+                            color: isSelected ? AppTheme.primaryGradientStart : AppTheme.textNavy,
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? AppTheme.primaryColor : null,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
-                          subTitle,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: theme.textTheme.bodyMedium?.color?.withOpacity(0.6),
-                          ),
+                          subtitle,
+                          style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
                         ),
                       ],
                     ),
                   ),
-                  // Dot Palet Karakteristik
-                  Row(
-                    children: colors.map((c) {
-                      return Container(
-                        margin: const EdgeInsets.only(left: 4),
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: c,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                      );
-                    }).toList(),
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected ? AppTheme.primaryGradientStart : Colors.transparent,
+                      border: Border.all(
+                        color: isSelected ? AppTheme.primaryGradientStart : AppTheme.textLight,
+                        width: 2,
+                      ),
+                    ),
+                    child: isSelected
+                        ? const Icon(Icons.check, color: Colors.white, size: 16)
+                        : null,
                   ),
                 ],
               ),
+              const SizedBox(height: 14),
+              const Divider(color: AppTheme.cardBorder, height: 1),
               const SizedBox(height: 12),
-              // Deskripsi Ciri Kulit
-              Text(
-                description,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: theme.textTheme.bodyMedium?.color?.withOpacity(0.85),
-                ),
-              ),
+              _featureRow(Icons.colorize_outlined, 'Urat Nadi:', veinColor),
+              const SizedBox(height: 6),
+              _featureRow(Icons.auto_awesome_outlined, 'Perhiasan:', jewelry),
+              const SizedBox(height: 6),
+              _featureRow(Icons.wb_sunny_outlined, 'Sinar Matahari:', sunReaction),
             ],
           ),
         ),
       );
     });
+  }
+
+  Widget _featureRow(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 15, color: AppTheme.textLight),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(color: AppTheme.textNavy, fontSize: 12, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+          ),
+        ),
+      ],
+    );
   }
 }

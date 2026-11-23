@@ -1,0 +1,190 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mobile/app/core/constants.dart';
+import 'package:mobile/app/models/detection_result.dart';
+import 'package:mobile/app/routes/app_routes.dart';
+import 'package:mobile/app/services/vision_service.dart';
+
+/// Controller untuk Halaman Pindai Pakaian (Camera Preview + Flash + Galeri + ROI)
+class ScanController extends GetxController with WidgetsBindingObserver {
+  final ImagePicker _picker = ImagePicker();
+
+  CameraController? cameraController;
+  final RxBool isCameraInitialized = false.obs;
+  final RxBool isFlashOn = false.obs;
+  final RxBool isProcessing = false.obs;
+  final RxString errorMessage = ''.obs;
+
+  String undertone = AppConstants.undertoneWarm;
+
+  // State ROI Crop Interaktif (kotak yang dapat digeser dan disesuaikan)
+  final Rx<Uint8List?> capturedBytesForRoi = Rx<Uint8List?>(null);
+  String? capturedFileName;
+  String capturedSource = 'Kamera';
+
+  @override
+  void onInit() {
+    super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+    final args = Get.arguments as Map<String, dynamic>?;
+    if (args != null && args.containsKey('undertone')) {
+      undertone = args['undertone'].toString();
+    }
+    initCamera();
+  }
+
+  @override
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _disposeCamera();
+    super.onClose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (cameraController == null || !cameraController!.value.isInitialized) return;
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      _disposeCamera();
+    } else if (state == AppLifecycleState.resumed) {
+      initCamera();
+    }
+  }
+
+  Future<void> _disposeCamera() async {
+    isCameraInitialized.value = false;
+    isFlashOn.value = false;
+    await cameraController?.dispose();
+    cameraController = null;
+  }
+
+  /// Inisialisasi Kamera dengan ResolutionPreset.high
+  Future<void> initCamera() async {
+    errorMessage.value = '';
+    isCameraInitialized.value = false;
+
+    try {
+      await _disposeCamera();
+
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) {
+        errorMessage.value = 'Tidak ada sensor kamera yang terdeteksi pada perangkat ini.';
+        return;
+      }
+
+      final backCam = cameras.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.back,
+        orElse: () => cameras.first,
+      );
+
+      cameraController = CameraController(
+        backCam,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+
+      await cameraController!.initialize();
+      isCameraInitialized.value = true;
+    } on CameraException catch (e) {
+      if (e.code == 'CameraAccessDenied' ||
+          e.code == 'CameraAccessDeniedWithoutPrompt' ||
+          e.code == 'CameraAccessRestricted') {
+        errorMessage.value = 'Izin kamera ditolak. Aktifkan izin kamera untuk ColorFit di Pengaturan HP, lalu tekan Coba Lagi.';
+      } else {
+        errorMessage.value = 'Gagal menyiapkan kamera: ${e.description ?? e.code}';
+      }
+    } catch (e) {
+      errorMessage.value = 'Terjadi kesalahan kamera: $e';
+    }
+  }
+
+  /// Toggle Flash Torch
+  Future<void> toggleFlash() async {
+    if (cameraController == null || !cameraController!.value.isInitialized) return;
+    try {
+      if (isFlashOn.value) {
+        await cameraController!.setFlashMode(FlashMode.off);
+        isFlashOn.value = false;
+      } else {
+        await cameraController!.setFlashMode(FlashMode.torch);
+        isFlashOn.value = true;
+      }
+    } catch (e) {
+      debugPrint('[ScanController] Gagal ubah flash: $e');
+    }
+  }
+
+  /// Ambil Foto Kamera (takePicture)
+  Future<void> takePicture() async {
+    if (cameraController == null || !cameraController!.value.isInitialized || isProcessing.value) return;
+
+    try {
+      final xFile = await cameraController!.takePicture();
+      final bytes = await xFile.readAsBytes();
+
+      capturedBytesForRoi.value = bytes;
+      capturedFileName = xFile.name;
+      capturedSource = 'Kamera';
+    } catch (e) {
+      Get.snackbar('Gagal Mengambil Foto', e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+    }
+  }
+
+  /// Pilih dari Galeri
+  Future<void> pickFromGallery() async {
+    if (isProcessing.value) return;
+
+    try {
+      final xFile = await _picker.pickImage(source: ImageSource.gallery);
+      if (xFile == null) return;
+
+      final bytes = await xFile.readAsBytes();
+      capturedBytesForRoi.value = bytes;
+      capturedFileName = xFile.name;
+      capturedSource = 'Galeri Perangkat';
+    } catch (e) {
+      Get.snackbar('Gagal Membuka Galeri', e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+    }
+  }
+
+  /// Batalkan ROI dan kembali ke pratinjau kamera
+  void cancelRoi() {
+    capturedBytesForRoi.value = null;
+  }
+
+  /// Proses gambar (dengan ROI opsional atau lewati)
+  Future<void> processImage({Rect? roi}) async {
+    final bytes = capturedBytesForRoi.value;
+    if (bytes == null) return;
+
+    isProcessing.value = true;
+
+    try {
+      final DetectionResult result = await VisionService.processImage(
+        imageBytes: bytes,
+        fileName: capturedFileName ?? 'outfit.jpg',
+        source: capturedSource,
+        roiNormalized: roi,
+      );
+
+      // Tutup layar ROI
+      capturedBytesForRoi.value = null;
+
+      // Navigasi ke Halaman Hasil Deteksi
+      Get.toNamed(
+        Routes.DETECT_RESULT,
+        arguments: {
+          'detectionResult': result,
+          'undertone': undertone,
+        },
+      );
+    } catch (e) {
+      Get.snackbar('Gagal Memproses Gambar', e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+}

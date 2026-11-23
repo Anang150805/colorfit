@@ -1,146 +1,101 @@
 import 'package:flutter/material.dart';
 
-/// Konfigurasi Tema Material 3 ColorFit (Light & Dark Mode).
+/// Tema dan Palet Warna ColorFit sesuai Desain Mockup.
+/// Gaya: Modern, bersih, ramah, sudut membulat besar (radius 20-28),
+/// latar belakang gradasi lavender muda ke putih, aksen ungu gradasi (#8E5BC9 ke #6B3FA8).
 class AppTheme {
   // Palet Warna Utama
-  static const Color primaryColor = Color(0xFFB7410E); // Terracotta hangat
-  static const Color secondaryColor = Color(0xFF2C5D88); // Denim navy
-  static const Color accentColor = Color(0xFFE1AD01); // Mustard golden
-  static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color backgroundLight = Color(0xFFF8F9FA);
+  static const Color primaryGradientStart = Color(0xFF8E5BC9);
+  static const Color primaryGradientEnd = Color(0xFF6B3FA8);
 
-  static const Color surfaceDark = Color(0xFF1E1E1E);
-  static const Color backgroundDark = Color(0xFF121212);
+  static const Color bgGradientTop = Color(0xFFF6F1FD);
+  static const Color bgGradientBottom = Color(0xFFFFFFFF);
 
-  // Warna Indikator Kesesuaian
-  static const Color suitableColor = Color(0xFF2E7D32); // Sangat Cocok (Hijau)
-  static const Color neutralMatchColor = Color(0xFF1976D2); // Cocok (Biru)
-  static const Color unsuitableColor = Color(0xFFD32F2F); // Kurang Cocok (Merah)
+  static const Color cardBg = Color(0xFFFFFFFF);
+  static const Color cardBorder = Color(0xFFE9DCF8);
 
-  /// Tema Terang (Light Mode)
+  static const Color textNavy = Color(0xFF1E1F35);
+  static const Color textMuted = Color(0xFF7A7993);
+  static const Color textLight = Color(0xFF9E9DB5);
+
+  static const Color fieldBg = Color(0xFFF7F2FD);
+  static const Color fieldBorder = Color(0xFFE5D5F8);
+
+  static const Color accentWarm = Color(0xFFD97736);
+  static const Color accentCool = Color(0xFF3B72C4);
+  static const Color accentNeutral = Color(0xFF7E57C2);
+
+  static const Color success = Color(0xFF2E7D32);
+  static const Color error = Color(0xFFD32F2F);
+
+  // Gradasi Utama untuk Tombol dan Badge
+  static const LinearGradient primaryGradient = LinearGradient(
+    colors: [primaryGradientStart, primaryGradientEnd],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient bgGradient = LinearGradient(
+    colors: [bgGradientTop, bgGradientBottom],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  // ThemeData Terpusat (Mode Terang Saja)
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      primaryColor: primaryGradientStart,
+      scaffoldBackgroundColor: bgGradientBottom,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        primary: primaryColor,
-        secondary: secondaryColor,
-        surface: surfaceLight,
-        brightness: Brightness.light,
+        seedColor: primaryGradientStart,
+        primary: primaryGradientStart,
+        secondary: primaryGradientEnd,
+        surface: cardBg,
+        background: bgGradientBottom,
       ),
-      scaffoldBackgroundColor: backgroundLight,
+      fontFamily: null, // Menggunakan font sistem modern default
       appBarTheme: const AppBarTheme(
-        backgroundColor: surfaceLight,
-        foregroundColor: Color(0xFF212121),
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
+        iconTheme: IconThemeData(color: textNavy),
         titleTextStyle: TextStyle(
+          color: textNavy,
           fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFF212121),
+          fontWeight: FontWeight.w700,
         ),
       ),
       cardTheme: CardThemeData(
-        color: surfaceLight,
-        elevation: 1,
-        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: primaryColor,
-          side: const BorderSide(color: primaryColor, width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Tema Gelap (Dark Mode)
-  static ThemeData get darkTheme {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        primary: const Color(0xFFE57373),
-        secondary: const Color(0xFF90CAF9),
-        surface: surfaceDark,
-        brightness: Brightness.dark,
-      ),
-      scaffoldBackgroundColor: backgroundDark,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: surfaceDark,
-        foregroundColor: Colors.white,
+        color: cardBg,
         elevation: 0,
-        centerTitle: true,
-        titleTextStyle: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: surfaceDark,
-        elevation: 1,
-        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: cardBorder, width: 1.2),
         ),
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFCC4E2A),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: fieldBg,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: fieldBorder, width: 1.2),
         ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.white70,
-          side: const BorderSide(color: Colors.white30, width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: fieldBorder, width: 1.2),
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: primaryGradientStart, width: 1.8),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: error, width: 1.2),
+        ),
+        hintStyle: const TextStyle(color: textLight, fontSize: 14),
       ),
     );
   }

@@ -1,66 +1,71 @@
 import 'package:get/get.dart';
-import 'package:mobile/app/bindings/camera_binding.dart';
-import 'package:mobile/app/bindings/history_binding.dart';
-import 'package:mobile/app/bindings/home_binding.dart';
-import 'package:mobile/app/bindings/palette_binding.dart';
-import 'package:mobile/app/bindings/result_binding.dart';
-import 'package:mobile/app/bindings/undertone_binding.dart';
-import 'package:mobile/app/bindings/upload_binding.dart';
+import 'package:mobile/app/bindings/app_bindings.dart';
 import 'package:mobile/app/routes/app_routes.dart';
-import 'package:mobile/app/views/camera_view.dart';
-import 'package:mobile/app/views/history_view.dart';
-import 'package:mobile/app/views/home_view.dart';
-import 'package:mobile/app/views/palette_view.dart';
-import 'package:mobile/app/views/result_view.dart';
+import 'package:mobile/app/views/ai_recommendation_view.dart';
+import 'package:mobile/app/views/detect_result_view.dart';
+import 'package:mobile/app/views/forgot_password_view.dart';
+import 'package:mobile/app/views/login_view.dart';
+import 'package:mobile/app/views/main_view.dart';
+import 'package:mobile/app/views/profile_view.dart';
+import 'package:mobile/app/views/register_view.dart';
+import 'package:mobile/app/views/scan_view.dart';
+import 'package:mobile/app/views/splash_view.dart';
 import 'package:mobile/app/views/undertone_view.dart';
-import 'package:mobile/app/views/upload_view.dart';
 
-/// Pendaftaran seluruh GetPages dan Bindings di aplikasi ColorFit.
+/// Konfigurasi Rute dan Halaman Aplikasi ColorFit.
 class AppPages {
-  static const INITIAL = Routes.HOME;
+  static const INITIAL = Routes.SPLASH;
 
   static final routes = [
     GetPage(
-      name: Routes.HOME,
-      page: () => const HomeView(),
-      binding: HomeBinding(),
-      transition: Transition.fadeIn,
+      name: Routes.SPLASH,
+      page: () => const SplashView(),
+      binding: SplashBinding(),
+    ),
+    GetPage(
+      name: Routes.LOGIN,
+      page: () => const LoginView(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.REGISTER,
+      page: () => const RegisterView(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.FORGOT_PASSWORD,
+      page: () => const ForgotPasswordView(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.MAIN,
+      page: () => const MainView(),
+      binding: MainBinding(),
     ),
     GetPage(
       name: Routes.UNDERTONE,
       page: () => const UndertoneView(),
       binding: UndertoneBinding(),
-      transition: Transition.rightToLeft,
     ),
     GetPage(
-      name: Routes.PALETTE,
-      page: () => const PaletteView(),
-      binding: PaletteBinding(),
-      transition: Transition.rightToLeft,
+      name: Routes.PROFILE,
+      page: () => const ProfileView(),
+    ),
+    // Alur Analisis CV & AI On-Device Lengkap
+    GetPage(
+      name: Routes.SCAN,
+      page: () => const ScanView(),
+      binding: ScanBinding(),
     ),
     GetPage(
-      name: Routes.CAMERA,
-      page: () => const CameraView(),
-      binding: CameraBinding(),
-      transition: Transition.downToUp,
+      name: Routes.DETECT_RESULT,
+      page: () => const DetectResultView(),
+      binding: DetectResultBinding(),
     ),
     GetPage(
-      name: Routes.UPLOAD,
-      page: () => const UploadView(),
-      binding: UploadBinding(),
-      transition: Transition.rightToLeft,
-    ),
-    GetPage(
-      name: Routes.RESULT,
-      page: () => const ResultView(),
-      binding: ResultBinding(),
-      transition: Transition.fadeIn,
-    ),
-    GetPage(
-      name: Routes.HISTORY,
-      page: () => const HistoryView(),
-      binding: HistoryBinding(),
-      transition: Transition.rightToLeft,
+      name: Routes.AI_RECOMMENDATION,
+      page: () => const AiRecommendationView(),
+      binding: AiRecommendationBinding(),
     ),
   ];
 }

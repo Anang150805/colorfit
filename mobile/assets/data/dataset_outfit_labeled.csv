@@ -1,0 +1,253 @@
+undertone,color,red,green,blue,hue,saturation,value,label_awal,label_final,label_source,hex_code,hex_method,sumber_validasi,alasan_label
+warm,amber,255,191,0,44.94,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFBF00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,apricot,251,206,177,23.51,29.48,98.43,1.0,1,dataset_sintetis_rekomendasi,#FBCEB1,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,baby blue,137,207,240,199.22,42.92,94.12,,0,dataset_sintetis_tidak_direkomendasikan,#89CFF0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,blush pink,222,93,131,342.33,58.11,87.06,,0,dataset_sintetis_tidak_direkomendasikan,#DE5D83,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bold blue,0,0,205,240.0,100.0,80.39,,0,dataset_sintetis_tidak_direkomendasikan,#0000CD,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bold yellow,255,215,0,50.59,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFD700,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,brick red,203,65,84,351.74,67.98,79.61,,0,dataset_sintetis_tidak_direkomendasikan,#CB4154,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bright coral,248,131,121,4.72,51.21,97.25,,0,dataset_sintetis_tidak_direkomendasikan,#F88379,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bright green,102,255,0,96.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#66FF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bright orange,255,140,0,32.94,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF8C00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,bright pink,255,0,127,330.12,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF007F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bright red,255,0,0,0.0,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF0000,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,bright teal,0,191,165,171.83,100.0,74.9,,0,dataset_sintetis_tidak_direkomendasikan,#00BFA5,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,bright warm red,255,69,0,16.24,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF4500,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,bright white,255,255,255,0.0,0.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,burgundy,128,0,32,345.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#800020,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,burnt orange,204,85,0,25.0,100.0,80.0,1.0,1,dataset_sintetis_rekomendasi,#CC5500,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,camel,193,154,107,32.79,44.56,75.69,1.0,1,dataset_sintetis_rekomendasi,#C19A6B,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,champagne,247,231,206,36.59,16.6,96.86,1.0,1,dataset_sintetis_rekomendasi,#F7E7CE,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,chocolate,123,63,0,30.73,100.0,48.24,1.0,1,dataset_sintetis_rekomendasi,#7B3F00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,cobalt blue,0,71,171,215.09,100.0,67.06,,0,dataset_sintetis_tidak_direkomendasikan,#0047AB,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,cool red,192,0,64,340.0,100.0,75.29,,0,dataset_sintetis_tidak_direkomendasikan,#C00040,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,copper,184,115,51,28.87,72.28,72.16,,0,dataset_sintetis_tidak_direkomendasikan,#B87333,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,coral,255,127,80,16.11,68.63,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF7F50,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,cream,255,253,208,57.45,18.43,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFFDD0,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,crisp white,248,248,255,240.0,2.75,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#F8F8FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,deep olive,85,107,47,82.0,56.07,41.96,,0,dataset_sintetis_tidak_direkomendasikan,#556B2F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,deep purple,48,25,52,291.11,51.92,20.39,,0,dataset_sintetis_tidak_direkomendasikan,#301934,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,deep teal,0,95,95,180.0,100.0,37.25,,0,dataset_sintetis_tidak_direkomendasikan,#005F5F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,dusty rose,220,174,150,20.57,31.82,86.27,,0,dataset_sintetis_tidak_direkomendasikan,#DCAE96,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,ecru,194,178,128,45.45,34.02,76.08,,0,dataset_sintetis_tidak_direkomendasikan,#C2B280,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,electric blue,125,249,255,182.77,50.98,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#7DF9FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,emerald,80,200,120,140.0,60.0,78.43,,0,dataset_sintetis_tidak_direkomendasikan,#50C878,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,forest green,34,139,34,120.0,75.54,54.51,,0,dataset_sintetis_tidak_direkomendasikan,#228B22,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,fuchsia,255,0,255,300.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF00FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,gold,255,215,0,50.59,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFD700,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,golden brown,153,101,21,36.36,86.27,60.0,1.0,1,dataset_sintetis_rekomendasi,#996515,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,golden yellow,255,223,0,52.47,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFDF00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,hot pink,255,105,180,330.0,58.82,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF69B4,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,ice white,240,248,255,208.0,5.88,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#F0F8FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,icy blue,223,246,255,196.88,12.55,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#DFF6FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,jade green,0,168,107,158.21,100.0,65.88,,0,dataset_sintetis_tidak_direkomendasikan,#00A86B,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,lavender,230,230,250,240.0,8.0,98.04,,0,dataset_sintetis_tidak_direkomendasikan,#E6E6FA,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,light aqua,176,255,255,180.0,30.98,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#B0FFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,light gray,211,211,211,0.0,0.0,82.75,,0,dataset_sintetis_tidak_direkomendasikan,#D3D3D3,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,light taupe,179,139,109,25.71,39.11,70.2,,0,dataset_sintetis_tidak_direkomendasikan,#B38B6D,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,lime,191,255,0,75.06,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#BFFF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,magenta,255,0,255,300.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF00FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,mauve,224,176,255,276.46,30.98,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#E0B0FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,mint green,152,255,152,120.0,40.39,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#98FF98,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,mustard,255,219,88,47.07,65.49,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFDB58,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,navy,0,0,128,240.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#000080,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,olive,128,128,0,60.0,100.0,50.2,1.0,1,dataset_sintetis_rekomendasi,#808000,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,pale green,152,251,152,120.0,39.44,98.43,,0,dataset_sintetis_tidak_direkomendasikan,#98FB98,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,peach,255,229,180,39.2,29.41,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFE5B4,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,periwinkle,204,204,255,240.0,20.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#CCCCFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,plum,142,69,133,307.4,51.41,55.69,,0,dataset_sintetis_tidak_direkomendasikan,#8E4585,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,powder blue,176,224,230,186.67,23.48,90.2,,0,dataset_sintetis_tidak_direkomendasikan,#B0E0E6,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,rich gold,212,175,55,45.86,74.06,83.14,1.0,1,dataset_sintetis_rekomendasi,#D4AF37,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,rose,255,0,127,330.12,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF007F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,royal blue,65,105,225,225.0,71.11,88.24,,0,dataset_sintetis_tidak_direkomendasikan,#4169E1,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,rust,183,65,14,18.11,92.35,71.76,1.0,1,dataset_sintetis_rekomendasi,#B7410E,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,sand,194,178,128,45.45,34.02,76.08,1.0,1,dataset_sintetis_rekomendasi,#C2B280,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,silver,192,192,192,0.0,0.0,75.29,,0,dataset_sintetis_tidak_direkomendasikan,#C0C0C0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,sky blue,135,206,235,197.4,42.55,92.16,,0,dataset_sintetis_tidak_direkomendasikan,#87CEEB,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,soft lilac,216,191,216,300.0,11.57,84.71,,0,dataset_sintetis_tidak_direkomendasikan,#D8BFD8,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,soft mauve,216,167,199,320.82,22.69,84.71,,0,dataset_sintetis_tidak_direkomendasikan,#D8A7C7,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,soft orange,253,186,116,30.66,54.15,99.22,1.0,1,dataset_sintetis_rekomendasi,#FDBA74,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,soft pink,244,194,194,0.0,20.49,95.69,,0,dataset_sintetis_tidak_direkomendasikan,#F4C2C2,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,stark white,255,255,255,0.0,0.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,tangerine,242,133,0,32.98,100.0,94.9,1.0,1,dataset_sintetis_rekomendasi,#F28500,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,teal,0,128,128,180.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#008080,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,terracotta,226,114,91,10.22,59.73,88.63,1.0,1,dataset_sintetis_rekomendasi,#E2725B,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,turquoise,64,224,208,174.0,71.43,87.84,,0,dataset_sintetis_tidak_direkomendasikan,#40E0D0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,vibrant green,0,201,87,145.97,100.0,78.82,,0,dataset_sintetis_tidak_direkomendasikan,#00C957,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,vivid purple,159,0,255,277.41,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#9F00FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,warm beige,220,199,170,34.8,22.73,86.27,1.0,1,dataset_sintetis_rekomendasi,#DCC7AA,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,warm brown,150,75,0,30.0,100.0,58.82,,0,dataset_sintetis_tidak_direkomendasikan,#964B00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,warm cream,253,244,227,39.23,10.28,99.22,1.0,1,dataset_sintetis_rekomendasi,#FDF4E3,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,warm gray,168,159,145,36.52,13.69,65.88,,0,dataset_sintetis_tidak_direkomendasikan,#A89F91,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,warm red,204,51,51,0.0,75.0,80.0,1.0,1,dataset_sintetis_rekomendasi,#CC3333,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,warm white,253,245,230,39.13,9.09,99.22,1.0,1,dataset_sintetis_rekomendasi,#FDF5E6,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+warm,white,255,255,255,0.0,0.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+warm,yellow,255,255,0,60.0,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFFF00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,amber,255,191,0,44.94,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFBF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,apricot,251,206,177,23.51,29.48,98.43,,0,dataset_sintetis_tidak_direkomendasikan,#FBCEB1,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,baby blue,137,207,240,199.22,42.92,94.12,1.0,1,dataset_sintetis_rekomendasi,#89CFF0,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,blush pink,222,93,131,342.33,58.11,87.06,,0,dataset_sintetis_tidak_direkomendasikan,#DE5D83,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bold blue,0,0,205,240.0,100.0,80.39,1.0,1,dataset_sintetis_rekomendasi,#0000CD,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,bold yellow,255,215,0,50.59,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFD700,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,brick red,203,65,84,351.74,67.98,79.61,,0,dataset_sintetis_tidak_direkomendasikan,#CB4154,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright coral,248,131,121,4.72,51.21,97.25,,0,dataset_sintetis_tidak_direkomendasikan,#F88379,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright green,102,255,0,96.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#66FF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright orange,255,140,0,32.94,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF8C00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright pink,255,0,127,330.12,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF007F,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,bright red,255,0,0,0.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF0000,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright teal,0,191,165,171.83,100.0,74.9,,0,dataset_sintetis_tidak_direkomendasikan,#00BFA5,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright warm red,255,69,0,16.24,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF4500,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,bright white,255,255,255,0.0,0.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,burgundy,128,0,32,345.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#800020,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,burnt orange,204,85,0,25.0,100.0,80.0,,0,dataset_sintetis_tidak_direkomendasikan,#CC5500,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,camel,193,154,107,32.79,44.56,75.69,,0,dataset_sintetis_tidak_direkomendasikan,#C19A6B,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,champagne,247,231,206,36.59,16.6,96.86,,0,dataset_sintetis_tidak_direkomendasikan,#F7E7CE,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,chocolate,123,63,0,30.73,100.0,48.24,,0,dataset_sintetis_tidak_direkomendasikan,#7B3F00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,cobalt blue,0,71,171,215.09,100.0,67.06,1.0,1,dataset_sintetis_rekomendasi,#0047AB,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,cool red,192,0,64,340.0,100.0,75.29,1.0,1,dataset_sintetis_rekomendasi,#C00040,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,copper,184,115,51,28.87,72.28,72.16,,0,dataset_sintetis_tidak_direkomendasikan,#B87333,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,coral,255,127,80,16.11,68.63,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF7F50,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,cream,255,253,208,57.45,18.43,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFDD0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,crisp white,248,248,255,240.0,2.75,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#F8F8FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,deep olive,85,107,47,82.0,56.07,41.96,,0,dataset_sintetis_tidak_direkomendasikan,#556B2F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,deep purple,48,25,52,291.11,51.92,20.39,1.0,1,dataset_sintetis_rekomendasi,#301934,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,deep teal,0,95,95,180.0,100.0,37.25,1.0,1,dataset_sintetis_rekomendasi,#005F5F,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,dusty rose,220,174,150,20.57,31.82,86.27,,0,dataset_sintetis_tidak_direkomendasikan,#DCAE96,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,ecru,194,178,128,45.45,34.02,76.08,,0,dataset_sintetis_tidak_direkomendasikan,#C2B280,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,electric blue,125,249,255,182.77,50.98,100.0,1.0,1,dataset_sintetis_rekomendasi,#7DF9FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,emerald,80,200,120,140.0,60.0,78.43,1.0,1,dataset_sintetis_rekomendasi,#50C878,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,forest green,34,139,34,120.0,75.54,54.51,,0,dataset_sintetis_tidak_direkomendasikan,#228B22,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,fuchsia,255,0,255,300.0,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF00FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,gold,255,215,0,50.59,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFD700,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,golden brown,153,101,21,36.36,86.27,60.0,,0,dataset_sintetis_tidak_direkomendasikan,#996515,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,golden yellow,255,223,0,52.47,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFDF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,hot pink,255,105,180,330.0,58.82,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF69B4,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,ice white,240,248,255,208.0,5.88,100.0,1.0,1,dataset_sintetis_rekomendasi,#F0F8FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,icy blue,223,246,255,196.88,12.55,100.0,1.0,1,dataset_sintetis_rekomendasi,#DFF6FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,jade green,0,168,107,158.21,100.0,65.88,,0,dataset_sintetis_tidak_direkomendasikan,#00A86B,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,lavender,230,230,250,240.0,8.0,98.04,1.0,1,dataset_sintetis_rekomendasi,#E6E6FA,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,light aqua,176,255,255,180.0,30.98,100.0,1.0,1,dataset_sintetis_rekomendasi,#B0FFFF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,light gray,211,211,211,0.0,0.0,82.75,,0,dataset_sintetis_tidak_direkomendasikan,#D3D3D3,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,light taupe,179,139,109,25.71,39.11,70.2,,0,dataset_sintetis_tidak_direkomendasikan,#B38B6D,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,lime,191,255,0,75.06,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#BFFF00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,magenta,255,0,255,300.0,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF00FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,mauve,224,176,255,276.46,30.98,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#E0B0FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,mint green,152,255,152,120.0,40.39,100.0,1.0,1,dataset_sintetis_rekomendasi,#98FF98,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,mustard,255,219,88,47.07,65.49,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFDB58,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,navy,0,0,128,240.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#000080,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,olive,128,128,0,60.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#808000,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,pale green,152,251,152,120.0,39.44,98.43,,0,dataset_sintetis_tidak_direkomendasikan,#98FB98,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,peach,255,229,180,39.2,29.41,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFE5B4,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,periwinkle,204,204,255,240.0,20.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#CCCCFF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,plum,142,69,133,307.4,51.41,55.69,1.0,1,dataset_sintetis_rekomendasi,#8E4585,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,powder blue,176,224,230,186.67,23.48,90.2,,0,dataset_sintetis_tidak_direkomendasikan,#B0E0E6,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,rich gold,212,175,55,45.86,74.06,83.14,,0,dataset_sintetis_tidak_direkomendasikan,#D4AF37,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,rose,255,0,127,330.12,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF007F,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,royal blue,65,105,225,225.0,71.11,88.24,1.0,1,dataset_sintetis_rekomendasi,#4169E1,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,rust,183,65,14,18.11,92.35,71.76,,0,dataset_sintetis_tidak_direkomendasikan,#B7410E,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,sand,194,178,128,45.45,34.02,76.08,,0,dataset_sintetis_tidak_direkomendasikan,#C2B280,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,silver,192,192,192,0.0,0.0,75.29,1.0,1,dataset_sintetis_rekomendasi,#C0C0C0,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,sky blue,135,206,235,197.4,42.55,92.16,,0,dataset_sintetis_tidak_direkomendasikan,#87CEEB,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,soft lilac,216,191,216,300.0,11.57,84.71,1.0,1,dataset_sintetis_rekomendasi,#D8BFD8,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,soft mauve,216,167,199,320.82,22.69,84.71,,0,dataset_sintetis_tidak_direkomendasikan,#D8A7C7,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,soft orange,253,186,116,30.66,54.15,99.22,,0,dataset_sintetis_tidak_direkomendasikan,#FDBA74,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,soft pink,244,194,194,0.0,20.49,95.69,1.0,1,dataset_sintetis_rekomendasi,#F4C2C2,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,stark white,255,255,255,0.0,0.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,tangerine,242,133,0,32.98,100.0,94.9,,0,dataset_sintetis_tidak_direkomendasikan,#F28500,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,teal,0,128,128,180.0,100.0,50.2,1.0,1,dataset_sintetis_rekomendasi,#008080,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,terracotta,226,114,91,10.22,59.73,88.63,,0,dataset_sintetis_tidak_direkomendasikan,#E2725B,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,turquoise,64,224,208,174.0,71.43,87.84,,0,dataset_sintetis_tidak_direkomendasikan,#40E0D0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,vibrant green,0,201,87,145.97,100.0,78.82,,0,dataset_sintetis_tidak_direkomendasikan,#00C957,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,vivid purple,159,0,255,277.41,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#9F00FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+cool,warm beige,220,199,170,34.8,22.73,86.27,,0,dataset_sintetis_tidak_direkomendasikan,#DCC7AA,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,warm brown,150,75,0,30.0,100.0,58.82,,0,dataset_sintetis_tidak_direkomendasikan,#964B00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,warm cream,253,244,227,39.23,10.28,99.22,,0,dataset_sintetis_tidak_direkomendasikan,#FDF4E3,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,warm gray,168,159,145,36.52,13.69,65.88,,0,dataset_sintetis_tidak_direkomendasikan,#A89F91,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,warm red,204,51,51,0.0,75.0,80.0,,0,dataset_sintetis_tidak_direkomendasikan,#CC3333,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,warm white,253,245,230,39.13,9.09,99.22,,0,dataset_sintetis_tidak_direkomendasikan,#FDF5E6,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,white,255,255,255,0.0,0.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+cool,yellow,255,255,0,60.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,amber,255,191,0,44.94,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFBF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,apricot,251,206,177,23.51,29.48,98.43,,0,dataset_sintetis_tidak_direkomendasikan,#FBCEB1,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,baby blue,137,207,240,199.22,42.92,94.12,,0,dataset_sintetis_tidak_direkomendasikan,#89CFF0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,blush pink,222,93,131,342.33,58.11,87.06,1.0,1,dataset_sintetis_rekomendasi,#DE5D83,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,bold blue,0,0,205,240.0,100.0,80.39,,0,dataset_sintetis_tidak_direkomendasikan,#0000CD,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,bold yellow,255,215,0,50.59,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFD700,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,brick red,203,65,84,351.74,67.98,79.61,1.0,1,dataset_sintetis_rekomendasi,#CB4154,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,bright coral,248,131,121,4.72,51.21,97.25,1.0,1,dataset_sintetis_rekomendasi,#F88379,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,bright green,102,255,0,96.0,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#66FF00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,bright orange,255,140,0,32.94,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF8C00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,bright pink,255,0,127,330.12,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF007F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,bright red,255,0,0,0.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF0000,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,bright teal,0,191,165,171.83,100.0,74.9,1.0,1,dataset_sintetis_rekomendasi,#00BFA5,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,bright warm red,255,69,0,16.24,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF4500,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,bright white,255,255,255,0.0,0.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,burgundy,128,0,32,345.0,100.0,50.2,1.0,1,dataset_sintetis_rekomendasi,#800020,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,burnt orange,204,85,0,25.0,100.0,80.0,,0,dataset_sintetis_tidak_direkomendasikan,#CC5500,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,camel,193,154,107,32.79,44.56,75.69,,0,dataset_sintetis_tidak_direkomendasikan,#C19A6B,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,champagne,247,231,206,36.59,16.6,96.86,,0,dataset_sintetis_tidak_direkomendasikan,#F7E7CE,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,chocolate,123,63,0,30.73,100.0,48.24,,0,dataset_sintetis_tidak_direkomendasikan,#7B3F00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,cobalt blue,0,71,171,215.09,100.0,67.06,,0,dataset_sintetis_tidak_direkomendasikan,#0047AB,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,cool red,192,0,64,340.0,100.0,75.29,,0,dataset_sintetis_tidak_direkomendasikan,#C00040,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,copper,184,115,51,28.87,72.28,72.16,1.0,1,dataset_sintetis_rekomendasi,#B87333,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,coral,255,127,80,16.11,68.63,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF7F50,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,cream,255,253,208,57.45,18.43,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFDD0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,crisp white,248,248,255,240.0,2.75,100.0,1.0,1,dataset_sintetis_rekomendasi,#F8F8FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,deep olive,85,107,47,82.0,56.07,41.96,1.0,1,dataset_sintetis_rekomendasi,#556B2F,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,deep purple,48,25,52,291.11,51.92,20.39,,0,dataset_sintetis_tidak_direkomendasikan,#301934,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,deep teal,0,95,95,180.0,100.0,37.25,,0,dataset_sintetis_tidak_direkomendasikan,#005F5F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,dusty rose,220,174,150,20.57,31.82,86.27,1.0,1,dataset_sintetis_rekomendasi,#DCAE96,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,ecru,194,178,128,45.45,34.02,76.08,1.0,1,dataset_sintetis_rekomendasi,#C2B280,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,electric blue,125,249,255,182.77,50.98,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#7DF9FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,emerald,80,200,120,140.0,60.0,78.43,,0,dataset_sintetis_tidak_direkomendasikan,#50C878,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,forest green,34,139,34,120.0,75.54,54.51,1.0,1,dataset_sintetis_rekomendasi,#228B22,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,fuchsia,255,0,255,300.0,100.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FF00FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,gold,255,215,0,50.59,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFD700,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,golden brown,153,101,21,36.36,86.27,60.0,,0,dataset_sintetis_tidak_direkomendasikan,#996515,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,golden yellow,255,223,0,52.47,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFDF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,hot pink,255,105,180,330.0,58.82,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF69B4,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,ice white,240,248,255,208.0,5.88,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#F0F8FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,icy blue,223,246,255,196.88,12.55,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#DFF6FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,jade green,0,168,107,158.21,100.0,65.88,1.0,1,dataset_sintetis_rekomendasi,#00A86B,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,lavender,230,230,250,240.0,8.0,98.04,,0,dataset_sintetis_tidak_direkomendasikan,#E6E6FA,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,light aqua,176,255,255,180.0,30.98,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#B0FFFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,light gray,211,211,211,0.0,0.0,82.75,1.0,1,dataset_sintetis_rekomendasi,#D3D3D3,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,light taupe,179,139,109,25.71,39.11,70.2,1.0,1,dataset_sintetis_rekomendasi,#B38B6D,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,lime,191,255,0,75.06,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#BFFF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,magenta,255,0,255,300.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF00FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,mauve,224,176,255,276.46,30.98,100.0,1.0,1,dataset_sintetis_rekomendasi,#E0B0FF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,mint green,152,255,152,120.0,40.39,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#98FF98,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,mustard,255,219,88,47.07,65.49,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFDB58,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,navy,0,0,128,240.0,100.0,50.2,1.0,1,dataset_sintetis_rekomendasi,#000080,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,olive,128,128,0,60.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#808000,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,pale green,152,251,152,120.0,39.44,98.43,1.0,1,dataset_sintetis_rekomendasi,#98FB98,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,peach,255,229,180,39.2,29.41,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFE5B4,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,periwinkle,204,204,255,240.0,20.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#CCCCFF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,plum,142,69,133,307.4,51.41,55.69,,0,dataset_sintetis_tidak_direkomendasikan,#8E4585,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,powder blue,176,224,230,186.67,23.48,90.2,1.0,1,dataset_sintetis_rekomendasi,#B0E0E6,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,rich gold,212,175,55,45.86,74.06,83.14,,0,dataset_sintetis_tidak_direkomendasikan,#D4AF37,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,rose,255,0,127,330.12,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FF007F,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,royal blue,65,105,225,225.0,71.11,88.24,,0,dataset_sintetis_tidak_direkomendasikan,#4169E1,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,rust,183,65,14,18.11,92.35,71.76,,0,dataset_sintetis_tidak_direkomendasikan,#B7410E,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,sand,194,178,128,45.45,34.02,76.08,,0,dataset_sintetis_tidak_direkomendasikan,#C2B280,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,silver,192,192,192,0.0,0.0,75.29,,0,dataset_sintetis_tidak_direkomendasikan,#C0C0C0,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,sky blue,135,206,235,197.4,42.55,92.16,1.0,1,dataset_sintetis_rekomendasi,#87CEEB,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,soft lilac,216,191,216,300.0,11.57,84.71,,0,dataset_sintetis_tidak_direkomendasikan,#D8BFD8,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,soft mauve,216,167,199,320.82,22.69,84.71,1.0,1,dataset_sintetis_rekomendasi,#D8A7C7,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,soft orange,253,186,116,30.66,54.15,99.22,,0,dataset_sintetis_tidak_direkomendasikan,#FDBA74,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,soft pink,244,194,194,0.0,20.49,95.69,,0,dataset_sintetis_tidak_direkomendasikan,#F4C2C2,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,stark white,255,255,255,0.0,0.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,tangerine,242,133,0,32.98,100.0,94.9,,0,dataset_sintetis_tidak_direkomendasikan,#F28500,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,teal,0,128,128,180.0,100.0,50.2,,0,dataset_sintetis_tidak_direkomendasikan,#008080,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,terracotta,226,114,91,10.22,59.73,88.63,,0,dataset_sintetis_tidak_direkomendasikan,#E2725B,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,turquoise,64,224,208,174.0,71.43,87.84,1.0,1,dataset_sintetis_rekomendasi,#40E0D0,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,vibrant green,0,201,87,145.97,100.0,78.82,1.0,1,dataset_sintetis_rekomendasi,#00C957,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,vivid purple,159,0,255,277.41,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#9F00FF,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,warm beige,220,199,170,34.8,22.73,86.27,,0,dataset_sintetis_tidak_direkomendasikan,#DCC7AA,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,warm brown,150,75,0,30.0,100.0,58.82,1.0,1,dataset_sintetis_rekomendasi,#964B00,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,warm cream,253,244,227,39.23,10.28,99.22,,0,dataset_sintetis_tidak_direkomendasikan,#FDF4E3,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,warm gray,168,159,145,36.52,13.69,65.88,1.0,1,dataset_sintetis_rekomendasi,#A89F91,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,warm red,204,51,51,0.0,75.0,80.0,,0,dataset_sintetis_tidak_direkomendasikan,#CC3333,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,warm white,253,245,230,39.13,9.09,99.22,,0,dataset_sintetis_tidak_direkomendasikan,#FDF5E6,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset
+neutral,white,255,255,255,0.0,0.0,100.0,1.0,1,dataset_sintetis_rekomendasi,#FFFFFF,representative_manual,Dataset Fashion Stylist v2,Warna tercantum dalam rekomendasi dataset
+neutral,yellow,255,255,0,60.0,100.0,100.0,,0,dataset_sintetis_tidak_direkomendasikan,#FFFF00,representative_manual,Dataset Fashion Stylist v2,Warna tidak tercantum dalam rekomendasi dataset

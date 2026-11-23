@@ -1,0 +1,166 @@
+{
+  "model": "Decision Tree",
+  "features": [
+    "undertone_cool",
+    "undertone_neutral",
+    "undertone_warm",
+    "red",
+    "green",
+    "blue",
+    "hue_sin",
+    "hue_cos",
+    "saturation",
+    "value"
+  ],
+  "root": {
+    "type": "split",
+    "feature": "value",
+    "threshold": 39.60499954223633,
+    "left": {
+      "type": "split",
+      "feature": "undertone_cool",
+      "threshold": 0.5,
+      "left": {
+        "type": "leaf",
+        "prediction": 0,
+        "class_counts": [
+          1.0,
+          0.0
+        ]
+      },
+      "right": {
+        "type": "leaf",
+        "prediction": 1,
+        "class_counts": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    "right": {
+      "type": "split",
+      "feature": "red",
+      "threshold": 17.0,
+      "left": {
+        "type": "split",
+        "feature": "undertone_warm",
+        "threshold": 0.5,
+        "left": {
+          "type": "split",
+          "feature": "value",
+          "threshold": 70.97999954223633,
+          "left": {
+            "type": "split",
+            "feature": "value",
+            "threshold": 58.03999900817871,
+            "left": {
+              "type": "leaf",
+              "prediction": 1,
+              "class_counts": [
+                0.0,
+                1.0
+              ]
+            },
+            "right": {
+              "type": "leaf",
+              "prediction": 1,
+              "class_counts": [
+                0.3386243386243386,
+                0.6613756613756613
+              ]
+            }
+          },
+          "right": {
+            "type": "split",
+            "feature": "undertone_neutral",
+            "threshold": 0.5,
+            "left": {
+              "type": "leaf",
+              "prediction": 0,
+              "class_counts": [
+                1.0,
+                0.0
+              ]
+            },
+            "right": {
+              "type": "leaf",
+              "prediction": 0,
+              "class_counts": [
+                1.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "right": {
+          "type": "split",
+          "feature": "hue_cos",
+          "threshold": -0.9949253797531128,
+          "left": {
+            "type": "leaf",
+            "prediction": 0,
+            "class_counts": [
+              1.0,
+              0.0
+            ]
+          },
+          "right": {
+            "type": "leaf",
+            "prediction": 0,
+            "class_counts": [
+              1.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "right": {
+        "type": "split",
+        "feature": "hue_cos",
+        "threshold": -0.9966767430305481,
+        "left": {
+          "type": "leaf",
+          "prediction": 0,
+          "class_counts": [
+            1.0,
+            0.0
+          ]
+        },
+        "right": {
+          "type": "split",
+          "feature": "hue_cos",
+          "threshold": -0.9938767552375793,
+          "left": {
+            "type": "leaf",
+            "prediction": 1,
+            "class_counts": [
+              0.0,
+              1.0
+            ]
+          },
+          "right": {
+            "type": "split",
+            "feature": "blue",
+            "threshold": 252.5,
+            "left": {
+              "type": "leaf",
+              "prediction": 0,
+              "class_counts": [
+                0.5059288537549407,
+                0.4940711462450592
+              ]
+            },
+            "right": {
+              "type": "leaf",
+              "prediction": 1,
+              "class_counts": [
+                0.4175209692451072,
+                0.5824790307548927
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

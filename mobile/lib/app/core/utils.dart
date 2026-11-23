@@ -1,74 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile/app/core/theme.dart';
 
-/// Utilitas pendukung aplikasi ColorFit.
+/// Utilitas pendukung format warna, tanggal, dan teks.
 class AppUtils {
-  /// Mengonversi string HEX (misal: '#B7410E' atau 'B7410E') menjadi Color Flutter.
-  static Color hexToColor(String hexStr) {
-    try {
-      final clean = hexStr.replaceAll('#', '').trim();
-      if (clean.length == 6) {
-        return Color(int.parse('FF$clean', radix: 16));
-      } else if (clean.length == 8) {
-        return Color(int.parse(clean, radix: 16));
-      }
-    } catch (_) {
-      // Fallback warna abu-abu bila parsing gagal
+  /// Mengonversi kode HEX string (#RRGGBB) ke Flutter Color.
+  static Color hexToColor(String hexCode) {
+    String cleanHex = hexCode.replaceAll('#', '').trim();
+    if (cleanHex.length == 6) {
+      cleanHex = 'FF$cleanHex';
+    } else if (cleanHex.length != 8) {
+      return Colors.grey;
     }
-    return const Color(0xFF9E9E9E);
+    final int? val = int.tryParse(cleanHex, radix: 16);
+    return Color(val ?? 0xFF888888);
   }
 
-  /// Mengonversi objek Color Flutter menjadi string HEX (misal: '#RRGGBB').
+  /// Mengonversi Color ke string HEX (#RRGGBB).
   static String colorToHex(Color color) {
-    final r = color.red.toRadixString(16).padLeft(2, '0').toUpperCase();
-    final g = color.green.toRadixString(16).padLeft(2, '0').toUpperCase();
-    final b = color.blue.toRadixString(16).padLeft(2, '0').toUpperCase();
-    return '#$r$g$b';
+    final int r = (color.r * 255.0).round().clamp(0, 255);
+    final int g = (color.g * 255.0).round().clamp(0, 255);
+    final int b = (color.b * 255.0).round().clamp(0, 255);
+    return '#${r.toRadixString(16).padLeft(2, '0').toUpperCase()}'
+        '${g.toRadixString(16).padLeft(2, '0').toUpperCase()}'
+        '${b.toRadixString(16).padLeft(2, '0').toUpperCase()}';
   }
 
-  /// Memformat DateTime menjadi string tanggal dan waktu Indonesia yang mudah dibaca.
+  /// Format tanggal ramah bahasa Indonesia.
   static String formatDateTime(DateTime dateTime) {
-    final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-    ];
-    final day = dateTime.day.toString().padLeft(2, '0');
-    final month = months[dateTime.month - 1];
-    final year = dateTime.year;
-    final hour = dateTime.hour.toString().padLeft(2, '0');
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-
-    return '$day $month $year, $hour:$minute WIB';
+    return DateFormat('d MMM yyyy, HH:mm', 'id_ID').format(dateTime);
   }
 
-  /// Menentukan warna indikator berdasarkan teks label kesesuaian.
-  static Color getSuitabilityColor(String suitability) {
-    final lower = suitability.toLowerCase().trim();
-    if (lower.contains('sangat')) {
-      return AppTheme.suitableColor;
-    } else if (lower.contains('kurang')) {
-      return AppTheme.unsuitableColor;
-    } else {
-      return AppTheme.neutralMatchColor;
+  /// Warna representasi undertone.
+  static Color getUndertoneColor(String undertone) {
+    switch (undertone.toLowerCase()) {
+      case 'warm':
+        return AppTheme.accentWarm;
+      case 'cool':
+        return AppTheme.accentCool;
+      case 'neutral':
+      default:
+        return AppTheme.accentNeutral;
     }
   }
 
-  /// Menentukan IconData untuk label kesesuaian.
-  static IconData getSuitabilityIcon(String suitability) {
-    final lower = suitability.toLowerCase().trim();
-    if (lower.contains('sangat')) {
-      return Icons.verified;
-    } else if (lower.contains('kurang')) {
-      return Icons.warning_amber_rounded;
-    } else {
-      return Icons.check_circle_outline;
+  /// Nama tampilan undertone dalam bahasa Indonesia.
+  static String getUndertoneLabel(String undertone) {
+    switch (undertone.toLowerCase()) {
+      case 'warm':
+        return 'Warm Undertone';
+      case 'cool':
+        return 'Cool Undertone';
+      case 'neutral':
+      default:
+        return 'Neutral Undertone';
     }
-  }
-
-  /// Menghitung apakah teks di atas background warna tertentu sebaiknya berwarna putih atau hitam.
-  static Color getContrastTextColor(Color backgroundColor) {
-    // Luminance CIE standard
-    final luminance = backgroundColor.computeLuminance();
-    return luminance > 0.5 ? Colors.black87 : Colors.white;
   }
 }

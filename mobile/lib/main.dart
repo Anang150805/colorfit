@@ -5,36 +5,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mobile/app/core/theme.dart';
 import 'package:mobile/app/routes/app_pages.dart';
-import 'package:mobile/app/services/api_service.dart';
-import 'package:mobile/app/services/device_id_service.dart';
-import 'package:mobile/app/services/firestore_service.dart';
+import 'package:mobile/app/services/auth_service.dart';
+import 'package:mobile/app/services/history_service.dart';
+import 'package:mobile/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inisialisasi Firebase Cloud
-  // Catatan: Dibungkus dengan blok try-catch agar aplikasi tetap dapat dijalankan
-  // meskipun berkas konfigurasi 'google-services.json' belum dipasang oleh pengembang.
-  bool isFirebaseInitialized = false;
+  // Inisialisasi Firebase dengan DefaultFirebaseOptions
   try {
-    // TODO: Jalankan `flutterfire configure` atau letakkan file `google-services.json`
-    // di dalam folder `mobile/android/app/` untuk mengaktifkan sinkronisasi cloud Firestore sepenuhnya.
-    await Firebase.initializeApp();
-    isFirebaseInitialized = true;
-    debugPrint("[Firebase] Inisialisasi Firebase berhasil.");
-  } catch (e) {
-    debugPrint(
-      "[Firebase] Firebase belum dikonfigurasi ($e). "
-      "Aplikasi akan tetap berjalan dalam mode penyimpanan riwayat lokal.",
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
+    debugPrint('[Firebase] Inisialisasi Firebase berhasil.');
+  } catch (e) {
+    debugPrint('[Firebase] Catatan: $e');
   }
 
   // Inisialisasi SharedPreferences dan Dependency Injection Global GetX
   final prefs = await SharedPreferences.getInstance();
   Get.put<SharedPreferences>(prefs, permanent: true);
-  Get.put<DeviceIdService>(DeviceIdService(prefs), permanent: true);
-  Get.put<ApiService>(ApiService(), permanent: true);
-  Get.put<FirestoreService>(FirestoreService(isFirebaseInitialized), permanent: true);
+  Get.put<AuthService>(AuthService(), permanent: true);
+  Get.put<HistoryService>(HistoryService(), permanent: true);
 
   runApp(const ColorFitApp());
 }
@@ -49,8 +41,7 @@ class ColorFitApp extends StatelessWidget {
       title: 'ColorFit',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light, // Desain mockup: mode terang saja
       initialRoute: AppPages.INITIAL,
       getPages: AppPages.routes,
       defaultTransition: Transition.cupertino,

@@ -1,0 +1,24 @@
+{
+  "dataset": "dataset_outfit_labeled.csv",
+  "total_data": 252,
+  "features": [
+    "undertone_cool",
+    "undertone_neutral",
+    "undertone_warm",
+    "red",
+    "green",
+    "blue",
+    "hue_sin",
+    "hue_cos",
+    "saturation",
+    "value"
+  ],
+  "target": "label_final",
+  "label_definition": {
+    "0": "Tidak tercantum dalam rekomendasi dataset",
+    "1": "Tercantum dalam rekomendasi dataset"
+  },
+  "training_test_split": "75:25",
+  "random_state": 42,
+  "note": "Dataset sumber bersifat sintetis"
+}

@@ -1,161 +1,115 @@
-# ColorFit Mobile — Panduan Pengembang
+# ColorFit Mobile — Panduan Aplikasi (On-Device)
 
-Aplikasi Flutter untuk rekomendasi padu-padan pakaian berdasarkan undertone kulit. Terdiri dari 7 halaman: Beranda, Pilih Undertone, Rekomendasi Palet, Scan Kamera, Unggah Foto, Hasil Analisis, dan Riwayat.
+Aplikasi Flutter untuk rekomendasi padu-padan warna pakaian berdasarkan undertone kulit. Seluruh pemrosesan Computer Vision (deteksi warna pakaian) dan AI Machine Learning (Decision Tree & KNN) berjalan secara **on-device** di smartphone tanpa ketergantungan server backend eksternal saat aplikasi dijalankan.
 
----
-
-## Prasyarat
-
-| Alat | Versi Minimum |
-|------|--------------|
-| Flutter SDK | 3.10.7 |
-| Dart SDK | 3.10.7 (bundled dengan Flutter) |
-| Android Studio / VS Code | Terbaru |
-| Android SDK / Emulator | API 21+ |
-| Node.js (opsional) | Untuk Firebase CLI |
-| Firebase CLI (opsional) | `npm install -g firebase-tools` |
+Firebase digunakan secara eksklusif untuk:
+1. **Firebase Authentication**: Manajemen akun pengguna (Daftar, Masuk, Reset Kata Sandi via Email).
+2. **Cloud Firestore**: Sinkronisasi profil pengguna (`users/{uid}`) dan riwayat pemindaian pakaian (`users/{uid}/histories/{id}`). Foto fisik disimpan secara lokal di storage HP (`history_images/`).
 
 ---
 
-## Clone & Install Dependensi
+## Langkah Konfigurasi Firebase Console yang Wajib Dilakukan
 
-```bash
-git clone <repo-url>
-cd colorfit/mobile
-flutter pub get
+Agar fitur autentikasi dan penyimpanan data cloud berfungsi penuh, lakukan langkah berikut di [Firebase Console](https://console.firebase.google.com/):
+
+### 1. Aktifkan Autentikasi Email/Password
+1. Buka project `colorfit-1cb7b` di Firebase Console.
+2. Di menu navigasi samping, klik **Build** -> **Authentication**.
+3. Buka tab **Sign-in method**.
+4. Klik penyedia **Email/Password**.
+5. Aktifkan toggle **Email/Password** (opsi Email link tidak perlu diaktifkan).
+6. Klik **Save**.
+
+### 2. Aturan Keamanan Cloud Firestore (Rules per-UID)
+1. Di Firebase Console, buka **Build** -> **Firestore Database**.
+2. Buka tab **Rules**.
+3. Masukkan aturan keamanan berbasis kepemilikan akun (`request.auth.uid == userId`):
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Aturan untuk dokumen profil pengguna
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Aturan untuk sub-koleksi riwayat pemindaian pengguna
+      match /histories/{historyId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}
 ```
-
----
-
-## Konfigurasi Firebase (Opsional — hanya untuk Riwayat Cloud)
+4. Klik **Publish**.
 
 > [!NOTE]
-> Aplikasi tetap berjalan **tanpa Firebase**. Tanpa konfigurasi ini, riwayat hanya tersimpan di memori (hilang saat app ditutup), dan Firestore tidak aktif.
-
-1. Buat project di [Firebase Console](https://console.firebase.google.com/).
-2. Aktifkan **Cloud Firestore** (mode uji/test mode).
-3. Install FlutterFire CLI:
-   ```bash
-   dart pub global activate flutterfire_cli
-   ```
-4. Jalankan konfigurasi (dari folder `mobile/`):
-   ```bash
-   flutterfire configure
-   ```
-   Ini akan menghasilkan `lib/firebase_options.dart` dan `android/app/google-services.json`.
-
-> [!CAUTION]
-> **Keamanan Firestore**: Aturan Firestore mode uji **kedaluwarsa ±30 hari** setelah dibuat. Tanpa autentikasi, siapa pun yang mengetahui `device_id` pengguna dapat membaca riwayat mereka. **Hanya gunakan untuk demo/pengembangan, bukan produksi.**
+> Dengan aturan ini, data profil dan riwayat analisis setiap pengguna terisolasi aman dan hanya bisa dibaca/ditulis oleh pemilik akun yang bersangkutan.
 
 ---
 
-## Menjalankan di Emulator Android
-
-Backend Flask harus berjalan di PC (port 5000). Emulator Android mengakses localhost PC melalui IP khusus `10.0.2.2`:
-
-```bash
-# Jalankan backend terlebih dahulu (dari folder colorfit/backend/)
-python app.py
-
-# Lalu jalankan Flutter di emulator
-cd colorfit/mobile
-flutter run
-```
-
-Nilai default `baseUrl` sudah `http://10.0.2.2:5000`, tidak perlu parameter tambahan.
-
----
-
-## Menjalankan di HP Fisik (USB Debugging / WiFi)
-
-Ganti alamat IP dengan IP lokal laptop Anda (cek dengan `ipconfig` di Windows atau `ifconfig` di Mac/Linux):
-
-```bash
-flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5000
-```
-
-Pastikan HP dan laptop berada di jaringan WiFi yang sama, dan firewall PC mengizinkan koneksi masuk ke port 5000.
-
----
-
-## Build APK Release (Produksi)
-
-```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://api.colorfit.app
-```
-
-APK dihasilkan di `build/app/outputs/flutter-apk/app-release.apk`.
-
----
-
-## Mode Dummy (Tanpa Backend)
-
-Untuk menguji UI tanpa server Flask:
-
-1. Buka `lib/app/core/constants.dart`
-2. Ubah: `static const bool useDummyData = false;` → `true`
-3. Jalankan `flutter run` seperti biasa
-
-Semua API call akan mengembalikan data contoh hard-coded tanpa menyentuh jaringan.
-
----
-
-## Struktur Proyek
+## Struktur Folder `mobile/lib/`
 
 ```
 mobile/lib/
+├── firebase_options.dart            # Konfigurasi resmi FlutterFire
 ├── main.dart                        # Entry point, inisialisasi Firebase & GetX
-├── app/
-│   ├── core/
-│   │   ├── constants.dart           # baseUrl, timeouts, kunci SharedPreferences
-│   │   ├── theme.dart               # Material 3, warna branding ColorFit
-│   │   └── utils.dart               # hexToColor, getSuitabilityColor, dll.
-│   ├── models/
-│   │   ├── color_result.dart        # ColorItem, ClassifyResult, DetectedColor, AnalyzeResult
-│   │   ├── recommendation.dart      # RecommendationItem (name, hex, harmony, suitability)
-│   │   └── history_item.dart        # HistoryItem (Firestore toMap/fromMap)
-│   ├── services/
-│   │   ├── api_service.dart         # HTTP client: classify, detect, analyze
-│   │   ├── firestore_service.dart   # Firestore: histories + device undertone
-│   │   └── device_id_service.dart   # UUID v4 persisten di SharedPreferences
-│   ├── controllers/                 # GetX controllers (7 halaman)
-│   ├── views/                       # Widget halaman (7 halaman)
-│   ├── bindings/                    # GetX bindings (7 halaman)
-│   ├── widgets/
-│   │   ├── color_chip.dart          # Swatch warna + salin HEX
-│   │   ├── suitability_badge.dart   # Badge Sangat Cocok / Cocok / Kurang Cocok
-│   │   └── harmony_card.dart        # Kartu rekomendasi padu-padan
-│   └── routes/
-│       ├── app_routes.dart          # Nama-nama route konstanta
-│       └── app_pages.dart           # GetPages dengan binding
-└── assets/
-    └── images/                      # Aset gambar (isi sendiri)
+└── app/
+    ├── core/
+    │   ├── constants.dart           # Opsi undertone, kunci prefs, nama koleksi
+    │   ├── theme.dart               # Palet warna mockup, kartu radius 24, tombol gradasi ungu
+    │   └── utils.dart               # Format hexToColor, format tanggal, nama undertone
+    ├── models/
+    │   ├── user_model.dart          # Model dokumen users/{uid}
+    │   └── history_item.dart        # Model riwayat, DetectedColor, AiResult
+    ├── services/
+    │   ├── auth_service.dart        # FirebaseAuth email/pass + pesan error ramah
+    │   └── history_service.dart     # Firestore histories + manajemen foto lokal
+    ├── controllers/
+    │   ├── splash_controller.dart   # Animasi titik & auto-routing
+    │   ├── auth_controller.dart     # Logika form Login, Register, Lupa Password
+    │   ├── main_controller.dart     # 4-tab Bottom Navigation shell
+    │   ├── home_controller.dart     # State data beranda & analisis terakhir
+    │   ├── undertone_controller.dart# Pilihan undertone & sinkronisasi
+    │   └── profile_controller.dart  # Data profil, hapus riwayat, logout
+    ├── views/
+    │   ├── splash_view.dart         # Layar pembuka logo & slogan
+    │   ├── login_view.dart          # Form masuk selaras mockup
+    │   ├── register_view.dart       # Form daftar akun
+    │   ├── forgot_password_view.dart# Form kirim email reset password
+    │   ├── main_view.dart           # Shell BottomNav (Beranda, Analisis, Riwayat, Profil)
+    │   ├── home_view.dart           # Beranda sesuai mockup
+    │   ├── undertone_view.dart      # Kartu Warm, Cool, Neutral bercentang
+    │   ├── history_view.dart        # Daftar riwayat + swatch/foto + geser hapus
+    │   ├── profile_view.dart        # Info user, statistik, logout
+    │   └── placeholders.dart        # Rute alur CV/AI (Scan, Deteksi, Rekomendasi)
+    ├── widgets/
+    │   ├── gradient_background.dart # Gradasi lembut lavender ke putih
+    │   ├── primary_button.dart      # Tombol pil gradasi ungu (#8E5BC9 ke #6B3FA8)
+    │   ├── app_card.dart            # Kartu putih radius 24 border ungu muda
+    │   ├── section_header.dart      # Header teks navy
+    │   ├── undertone_chip.dart      # Chip pill aksen undertone
+    │   └── colorfit_logo.dart       # Logo gantungan baju + 5 titik palet
+    ├── bindings/
+    │   └── app_bindings.dart        # LazyPut GetX controller terpusat
+    └── routes/
+        ├── app_routes.dart          # Konstanta rute navigasi
+        └── app_pages.dart           # Daftar GetPage rute
 ```
 
 ---
 
-## Kontrak API Backend
+## Menjalankan Aplikasi
 
-| Endpoint | Method | Deskripsi |
-|----------|--------|-----------|
-| `/api/classify` | POST | Rekomendasi palet berdasarkan undertone |
-| `/api/detect` | POST (multipart) | Deteksi cepat warna dominan frame kamera |
-| `/api/analyze` | POST (multipart) | Analisis mendalam + rekomendasi padu-padan |
-| `/health` | GET | Cek status server |
-
-Lihat `backend/README.md` untuk detail lengkap dan contoh `curl`.
-
----
-
-## Catatan Teknis Kamera
-
-- **Stream**: Menggunakan `startImageStream` dengan `ResolutionPreset.low` agar tidak ada suara rana atau kedip layar.
-- **Throttle**: Satu frame per detik dikirim ke `/api/detect`; frame dilewati jika permintaan sebelumnya belum selesai.
-- **Konversi YUV**: Frame YUV420 dikonversi ke JPEG (lebar maks 160 px) di isolate `compute()` agar UI tidak tersendat.
-- **Background**: Stream dihentikan otomatis saat app masuk background (`WidgetsBindingObserver`).
-
----
-
-## Lisensi
-
-Proyek ini dibuat untuk keperluan akademik (Proposal Mobile ColorFit — Kelompok 5).
+1. Ambil dependensi:
+   ```bash
+   flutter pub get
+   ```
+2. Analisis kode:
+   ```bash
+   flutter analyze
+   ```
+3. Build APK Debug:
+   ```bash
+   flutter build apk --debug
+   ```

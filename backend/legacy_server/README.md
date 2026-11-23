@@ -1,0 +1,1 @@
+Folder ini berisi implementasi server Flask lama (beserta rute, service, dan konfigurasi terkait) yang tidak dipakai lagi karena seluruh pemrosesan Computer Vision dan rekomendasi AI telah dialihkan untuk berjalan secara on-device di aplikasi mobile Flutter.
