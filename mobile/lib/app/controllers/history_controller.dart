@@ -21,7 +21,8 @@ class HistoryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _historyService.streamHistories();
+    // FIX: benar-benar berlangganan ke Firestore (sebelumnya stream tidak di-listen)
+    _historyService.startListening();
   }
 
   void setFilter(String filter) {
@@ -29,7 +30,7 @@ class HistoryController extends GetxController {
   }
 
   void refreshHistories() {
-    _historyService.streamHistories();
+    _historyService.startListening();
   }
 
   Future<void> deleteHistory(HistoryItem item) async {

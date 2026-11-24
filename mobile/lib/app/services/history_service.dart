@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -16,6 +18,9 @@ class HistoryService extends GetxService {
 
   final RxList<HistoryItem> histories = <HistoryItem>[].obs;
   final RxBool isLoading = false.obs;
+
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
+  String? _listeningUid;
 
   /// Folder lokal untuk menyimpan foto hasil jepretan kamera
   Future<Directory> get _localImageDir async {
@@ -56,22 +61,60 @@ class HistoryService extends GetxService {
         .collection(AppConstants.colHistories);
   }
 
-  /// 1. Tambah Riwayat Baru
-  Future<void> addHistory(HistoryItem item) async {
-    // Tambah ke memori lokal reaktif terlebih dahulu
-    histories.insert(0, item);
+  // ───────────────────────── Berlangganan Firestore ─────────────────────────
 
+  /// FIX: mulai mendengarkan riwayat milik user yang sedang login.
+  /// Dipanggil saat halaman Riwayat dibuka. Aman dipanggil berulang.
+  void startListening() {
+    final uid = _authService.currentUid;
     final ref = _userHistoriesRef;
-    if (ref != null) {
-      try {
-        await ref.add(item.toMap(useServerTimestamp: true));
-      } catch (e) {
-        debugPrint('[HistoryService] Gagal simpan ke Firestore: $e');
-      }
+
+    // Jika user berganti akun, bersihkan data akun sebelumnya
+    if (_listeningUid != uid) {
+      histories.clear();
     }
+
+    _sub?.cancel();
+    _sub = null;
+    _listeningUid = uid;
+
+    if (ref == null) {
+      debugPrint('[HistoryService] Belum login (uid null), riwayat tidak dimuat.');
+      return;
+    }
+
+    isLoading.value = true;
+    _sub = ref.orderBy('createdAt', descending: true).snapshots().listen(
+      (snapshot) {
+        final list = <HistoryItem>[];
+        for (final doc in snapshot.docs) {
+          try {
+            list.add(HistoryItem.fromMap(doc.data(), doc.id));
+          } catch (e) {
+            // Satu dokumen berformat aneh tidak boleh merusak seluruh daftar
+            debugPrint('[HistoryService] Lewati dokumen ${doc.id}: $e');
+          }
+        }
+        histories.assignAll(list);
+        isLoading.value = false;
+        debugPrint('[HistoryService] Riwayat dimuat: ${list.length} item.');
+      },
+      onError: (e) {
+        isLoading.value = false;
+        debugPrint('[HistoryService] Gagal membaca Firestore: $e');
+      },
+    );
   }
 
-  /// 2. Dengarkan Stream Riwayat (Real-time)
+  /// Hentikan langganan dan kosongkan data lokal (panggil saat logout).
+  void stopListening() {
+    _sub?.cancel();
+    _sub = null;
+    _listeningUid = null;
+    histories.clear();
+  }
+
+  /// Kompatibilitas: stream riwayat (tetap tersedia seperti sebelumnya).
   Stream<List<HistoryItem>> streamHistories() {
     final ref = _userHistoriesRef;
     if (ref == null) {
@@ -82,19 +125,50 @@ class HistoryService extends GetxService {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      final list = snapshot.docs
-          .map((doc) => HistoryItem.fromMap(doc.data(), doc.id))
-          .toList();
+      final list = <HistoryItem>[];
+      for (final doc in snapshot.docs) {
+        try {
+          list.add(HistoryItem.fromMap(doc.data(), doc.id));
+        } catch (e) {
+          debugPrint('[HistoryService] Lewati dokumen ${doc.id}: $e');
+        }
+      }
       histories.assignAll(list);
       return list;
     });
+  }
+
+  @override
+  void onClose() {
+    _sub?.cancel();
+    super.onClose();
+  }
+
+  // ───────────────────────────── Operasi data ───────────────────────────────
+
+  /// 1. Tambah Riwayat Baru
+  Future<void> addHistory(HistoryItem item) async {
+    // Tampilkan langsung di memori; listener Firestore akan menyinkronkan
+    histories.insert(0, item);
+
+    final ref = _userHistoriesRef;
+    if (ref != null) {
+      try {
+        await ref.add(item.toMap(useServerTimestamp: true));
+        debugPrint('[HistoryService] Riwayat tersimpan ke Firestore.');
+      } catch (e) {
+        debugPrint('[HistoryService] Gagal simpan ke Firestore: $e');
+        rethrow; // agar UI bisa menampilkan tombol "Coba Lagi"
+      }
+    } else {
+      throw Exception('Belum login, riwayat tidak bisa disimpan ke cloud.');
+    }
   }
 
   /// 3. Hapus Satu Riwayat (termasuk foto lokalnya)
   Future<void> deleteHistory(HistoryItem item) async {
     histories.removeWhere((h) => h.id == item.id);
 
-    // Hapus foto lokal jika ada
     if (item.imageFileName != null) {
       try {
         final path = await getLocalImagePath(item.imageFileName);
@@ -122,7 +196,6 @@ class HistoryService extends GetxService {
     final currentList = List<HistoryItem>.from(histories);
     histories.clear();
 
-    // Hapus seluruh foto lokal
     for (final item in currentList) {
       if (item.imageFileName != null) {
         try {

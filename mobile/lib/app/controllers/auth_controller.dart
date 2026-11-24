@@ -56,6 +56,7 @@ class AuthController extends GetxController {
   }
 
   /// Eksekusi Registrasi
+  /// Setelah berhasil, arahkan ke halaman Login (bukan Beranda).
   Future<void> register() async {
     errorMessage.value = '';
     final name = nameController.text.trim();
@@ -86,7 +87,22 @@ class AuthController extends GetxController {
 
     try {
       await _authService.register(name: name, email: email, password: password);
-      Get.offAllNamed(Routes.MAIN);
+
+      // Bersihkan isi form (controller TIDAK di-dispose karena dipakai
+      // bersama halaman Login)
+      nameController.clear();
+      passwordController.clear();
+      confirmPasswordController.clear();
+
+      Get.offAllNamed(Routes.LOGIN);
+      Get.snackbar(
+        'Pendaftaran Berhasil',
+        'Akun Anda sudah dibuat. Silakan masuk dengan email dan kata sandi tadi.',
+        backgroundColor: const Color(0xFF2E7D32),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 4),
+      );
     } catch (e) {
       errorMessage.value = e.toString();
     }
@@ -121,12 +137,8 @@ class AuthController extends GetxController {
     }
   }
 
-  @override
-  void onClose() {
-    nameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    super.onClose();
-  }
+  // FIX: sengaja TIDAK memanggil dispose() pada TextEditingController.
+  // Controller ini dipakai bersama halaman Register & Login; saat Register
+  // dibuang (offAllNamed), dispose di sini membuat Login error
+  // "TextEditingController was used after being disposed".
 }

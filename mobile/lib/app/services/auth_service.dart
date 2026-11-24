@@ -60,6 +60,8 @@ class AuthService extends GetxService {
   String get userUndertone => userProfile.value?.undertone ?? _prefs.getString(AppConstants.keyUndertone) ?? 'warm';
 
   /// 1. Registrasi Akun Baru
+  /// FIX: setelah akun dibuat dan profil tersimpan, user DIKELUARKAN lagi
+  /// (Firebase otomatis login setelah createUser) supaya harus login manual.
   Future<void> register({
     required String name,
     required String email,
@@ -80,7 +82,7 @@ class AuthService extends GetxService {
         // Default undertone dari cache lokal atau 'warm'
         final defaultUndertone = _prefs.getString(AppConstants.keyUndertone) ?? AppConstants.undertoneWarm;
 
-        // Simpan dokumen profil ke Firestore
+        // Simpan dokumen profil ke Firestore (harus sebelum signOut agar lolos rules)
         final newUser = UserModel(
           uid: user.uid,
           name: name.trim(),
@@ -90,7 +92,11 @@ class AuthService extends GetxService {
         );
 
         await _firestore.collection(AppConstants.colUsers).doc(user.uid).set(newUser.toMap());
-        userProfile.value = newUser;
+        debugPrint('[AuthService] Akun & profil dibuat untuk uid=${user.uid}');
+
+        // FIX: keluar dulu agar tidak otomatis masuk ke Beranda
+        await _auth.signOut();
+        userProfile.value = null;
       }
     } on FirebaseAuthException catch (e) {
       throw _translateAuthException(e);

@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/date_symbol_data_local.dart'; // FIX: untuk format tanggal lokal
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mobile/app/core/theme.dart';
@@ -11,6 +12,9 @@ import 'package:mobile/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // FIX: inisialisasi data locale agar DateFormat('...', 'id_ID') tidak error
+  await initializeDateFormatting('id_ID', null);
 
   // Inisialisasi Firebase dengan DefaultFirebaseOptions
   try {

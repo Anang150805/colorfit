@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,7 +7,7 @@ import 'package:mobile/app/services/ai_service.dart';
 import 'package:mobile/app/services/history_service.dart';
 
 /// Controller Halaman Rekomendasi AI ("AI Fashion Intelligence Dashboard").
-/// Semua field data dijadikan Rx agar view otomatis rebuild setelah async selesai.
+/// Field yang diisi secara async dijadikan Rx agar view (Obx) otomatis rebuild.
 class AiRecommendationController extends GetxController {
   final HistoryService _historyService = Get.find<HistoryService>();
 
@@ -60,29 +59,9 @@ class AiRecommendationController extends GetxController {
         });
       }
 
-      // Ambil hasil AI dari data tersimpan; jika tidak ada, hitung ulang
-      final ai = item.ai;
-      if (ai != null) {
-        dtResult.value = {
-          'label': ai.dtLabel,
-          'classCounts': [0, 0],
-          'path': <Map<String, dynamic>>[],
-        };
-        knnResult.value = {
-          'label': ai.knnLabel,
-          'score0': 0.0,
-          'score1': ai.knnScore1,
-          'neighbors': <Map<String, dynamic>>[],
-        };
-        palette.assignAll(_safePaletteList(ai.comboPalettes));
-        // Muat metrik model (memerlukan init AIService)
-        AIService.init().then((_) {
-          modelComparisons.assignAll(AIService.modelComparisons);
-          isLoading.value = false;
-        });
-      } else {
-        _recomputeAI();
-      }
+      // FIX: selalu hitung ulang (model deterministik) supaya jejak aturan
+      // Decision Tree & tabel tetangga KNN terisi lengkap.
+      _recomputeAI();
     } else if (args.containsKey('detectionResult')) {
       // --- Mode: Dari Alur Analisis Aktif ---
       final DetectionResult dr = args['detectionResult'];
@@ -165,8 +144,8 @@ class AiRecommendationController extends GetxController {
       ));
       modelComparisons.assignAll(AIService.modelComparisons);
       isLoading.value = false;
-    }).catchError((e) {
-      debugPrint('AiRecommendationController._recomputeAI error: $e');
+    }).catchError((e, st) {
+      debugPrint('AiRecommendationController._recomputeAI error: $e\n$st');
       isLoading.value = false;
     });
   }
@@ -179,17 +158,17 @@ class AiRecommendationController extends GetxController {
     try {
       String? savedFileName;
       if (originalImageBytes != null) {
-        savedFileName = await _historyService.saveLocalImage(originalImageBytes!);
+        savedFileName =
+            await _historyService.saveLocalImage(originalImageBytes!);
       }
 
       final aiObj = AiResult(
         dtLabel: (dtResult.value['label'] as int?) ?? 0,
         knnLabel: (knnResult.value['label'] as int?) ?? 0,
         knnScore1: (knnResult.value['score1'] as num?)?.toDouble() ?? 0.0,
-        recommendation:
-            ((knnResult.value['label'] as int?) == 1)
-                ? 'Direkomendasikan'
-                : 'Tidak direkomendasikan',
+        recommendation: ((knnResult.value['label'] as int?) == 1)
+            ? 'Direkomendasikan'
+            : 'Tidak direkomendasikan',
         comboPalettes: List<Map<String, dynamic>>.from(palette),
       );
 
