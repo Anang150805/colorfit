@@ -1,18 +1,11 @@
-import 'package:camera/camera.dart';
+﻿import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile/app/controllers/scan_controller.dart';
 import 'package:mobile/app/core/theme.dart';
 import 'package:mobile/app/routes/app_routes.dart';
 
-/// Halaman Scan Pindai Pakaian sesuai Mockup:
-/// - Pratinjau kamera penuh
-/// - Bingkai putus-putus bersudut membulat di tengah
-/// - Teks "Arahkan pakaian ke dalam bingkai"
-/// - Tombol Flash (kanan atas)
-/// - Tombol Galeri (kiri bawah)
-/// - Tombol Riwayat (kanan bawah)
-/// - Tombol Shutter kamera bulat ungu di tengah
+/// Halaman Scan Pindai Pakaian
 class ScanView extends GetView<ScanController> {
   const ScanView({super.key});
 
@@ -22,17 +15,14 @@ class ScanView extends GetView<ScanController> {
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Obx(() {
-          // Jika foto sudah diambil/dipilih, tampilkan layar konfirmasi/ROI crop
           if (controller.capturedBytesForRoi.value != null) {
             return _buildRoiCropScreen(context);
           }
 
-          // State Error / Izin Ditolak
           if (controller.errorMessage.isNotEmpty) {
             return _buildErrorState();
           }
 
-          // State Kamera Belum Siap
           if (!controller.isCameraInitialized.value || controller.cameraController == null) {
             return const Center(
               child: Column(
@@ -49,15 +39,10 @@ class ScanView extends GetView<ScanController> {
           return Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Pratinjau Kamera Penuh
               Center(
                 child: CameraPreview(controller.cameraController!),
               ),
-
-              // 2. Bingkai Panduan Pakaian (Dotted rounded frame)
               _buildFrameOverlay(context),
-
-              // 3. Tombol Bar Atas (Kembali & Flash)
               Positioned(
                 top: 16,
                 left: 16,
@@ -88,16 +73,12 @@ class ScanView extends GetView<ScanController> {
                   ],
                 ),
               ),
-
-              // 4. Tombol Kontrol Bawah (Galeri, Shutter, Riwayat)
               Positioned(
                 bottom: 24,
                 left: 20,
                 right: 20,
                 child: _buildBottomControls(),
               ),
-
-              // 5. Loading Overlay saat memproses
               if (controller.isProcessing.value)
                 Container(
                   color: Colors.black87,
@@ -182,14 +163,11 @@ class ScanView extends GetView<ScanController> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        // Tombol Galeri
         _controlButton(
           icon: Icons.image_outlined,
           label: 'Galeri',
           onTap: controller.pickFromGallery,
         ),
-
-        // Tombol Shutter Utama Bulat
         GestureDetector(
           onTap: controller.takePicture,
           child: Container(
@@ -209,8 +187,6 @@ class ScanView extends GetView<ScanController> {
             ),
           ),
         ),
-
-        // Tombol Riwayat
         _controlButton(
           icon: Icons.history_rounded,
           label: 'Riwayat',
@@ -250,74 +226,154 @@ class ScanView extends GetView<ScanController> {
     );
   }
 
-  /// Layar Konfirmasi & Pemilih ROI Sederhana (Interactive Box)
+  /// Layar Konfirmasi Foto + Pilihan Gender & Usia untuk Dataset Estimasi Tinggi
   Widget _buildRoiCropScreen(BuildContext context) {
     final bytes = controller.capturedBytesForRoi.value!;
     return Stack(
       fit: StackFit.expand,
       children: [
         Image.memory(bytes, fit: BoxFit.contain),
+        Container(color: Colors.black26),
 
-        // Overlay gelap dengan bingkai tengah sebagai default ROI
-        Container(color: Colors.black38),
-
-        Center(
+        // Panel Pilihan Gender & Usia (Input Dataset Random Forest Tinggi Badan)
+        Positioned(
+          top: 16,
+          left: 16,
+          right: 16,
           child: Container(
-            width: 260,
-            height: 320,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.primaryGradientStart, width: 3),
+              color: Colors.black.withOpacity(0.78),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white24),
             ),
-            child: const Center(
-              child: Text(
-                'Area Analisis Pakaian',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  backgroundColor: Colors.black54,
-                ),
-              ),
-            ),
+            child: Obx(() {
+              final gender = controller.selectedGender.value;
+              final age = controller.selectedAge.value;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Parameter Model Tinggi Badan',
+                    style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      // Pilihan Laki-laki / Perempuan
+                      Expanded(
+                        flex: 3,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => controller.setGender('L'),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: gender == 'L' ? AppTheme.primaryGradientStart : Colors.white10,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Text(
+                                    'Laki-laki',
+                                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => controller.setGender('P'),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: gender == 'P' ? AppTheme.primaryGradientStart : Colors.white10,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Text(
+                                    'Perempuan',
+                                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      // Stepper Usia
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white10,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InkWell(
+                              onTap: () => controller.setAge(age - 1),
+                              child: const Padding(
+                                padding: EdgeInsets.all(6),
+                                child: Icon(Icons.remove, color: Colors.white, size: 16),
+                              ),
+                            ),
+                            Text(
+                              '$age th',
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
+                            InkWell(
+                              onTap: () => controller.setAge(age + 1),
+                              child: const Padding(
+                                padding: EdgeInsets.all(6),
+                                child: Icon(Icons.add, color: Colors.white, size: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            }),
           ),
         ),
 
-        // Bar Navigasi Bawah untuk ROI
+        // Bar Navigasi Bawah
         Positioned(
           bottom: 24,
           left: 20,
           right: 20,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white70),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                      ),
-                      onPressed: controller.cancelRoi,
-                      child: const Text('Ambil Ulang'),
-                    ),
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white70),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryGradientStart,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                      ),
-                      onPressed: () => controller.processImage(), // Lewati ROI / pakai area tengah
-                      child: const Text('Gunakan Foto'),
-                    ),
+                  onPressed: controller.cancelRoi,
+                  child: const Text('Ambil Ulang'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryGradientStart,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   ),
-                ],
+                  onPressed: () => controller.processImage(),
+                  child: const Text('Gunakan Foto'),
+                ),
               ),
             ],
           ),

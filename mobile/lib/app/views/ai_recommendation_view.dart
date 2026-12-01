@@ -239,12 +239,12 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
       iconColor: AppTheme.primaryGradientStart,
       title: '1. AI Preprocessing',
       subtitle:
-          'Proses pra-pemrosesan citra: resize, noise reduction, filtering, sharpening, CLAHE, edge detection, dan segmentasi warna.',
+          'Proses pra-pemrosesan citra: resize, noise reduction, filtering, sharpening, segmentasi pakaian, dan YOLO Pose.',
       initiallyExpanded: false,
       child: const Padding(
         padding: EdgeInsets.only(top: 10),
         child: Text(
-          'Seluruh proses berjalan on-device: resize (320px), noise reduction (Gaussian), median filtering (3x3), konvolusi sharpening, perataan kontras CLAHE, deteksi tepi Sobel, dan segmentasi warna di ruang CIELAB.',
+          'Seluruh proses berjalan on-device sesuai pipeline Colab V15.4: resize gambar kerja, noise reduction (median blur), filtering (bilateral filter), penajaman (sharpening), segmentasi masker item pakaian, diagnostik warna (K-Means pada piksel asli), estimasi tinggi badan, serta deteksi 17 keypoints YOLO Pose.',
           style:
               TextStyle(color: AppTheme.textMuted, fontSize: 11, height: 1.4),
         ),

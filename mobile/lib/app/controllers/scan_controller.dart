@@ -1,9 +1,9 @@
-import 'dart:io';
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/app/core/constants.dart';
 import 'package:mobile/app/models/detection_result.dart';
 import 'package:mobile/app/routes/app_routes.dart';
@@ -21,6 +21,10 @@ class ScanController extends GetxController with WidgetsBindingObserver {
 
   String undertone = AppConstants.undertoneWarm;
 
+  // Input Demografi untuk Model Estimasi Tinggi Badan (Dataset Terlatih)
+  final RxString selectedGender = 'L'.obs; // 'L' = Laki-laki, 'P' = Perempuan
+  final RxInt selectedAge = 21.obs;
+
   // State ROI Crop Interaktif (kotak yang dapat digeser dan disesuaikan)
   final Rx<Uint8List?> capturedBytesForRoi = Rx<Uint8List?>(null);
   String? capturedFileName;
@@ -34,7 +38,37 @@ class ScanController extends GetxController with WidgetsBindingObserver {
     if (args != null && args.containsKey('undertone')) {
       undertone = args['undertone'].toString();
     }
+    _loadSavedDemographics();
     initCamera();
+  }
+
+  void _loadSavedDemographics() {
+    try {
+      final prefs = Get.find<SharedPreferences>();
+      final savedGender = prefs.getString('user_gender');
+      final savedAge = prefs.getInt('user_age');
+      if (savedGender == 'L' || savedGender == 'P') {
+        selectedGender.value = savedGender!;
+      }
+      if (savedAge != null && savedAge >= 10 && savedAge <= 80) {
+        selectedAge.value = savedAge;
+      }
+    } catch (_) {}
+  }
+
+  void setGender(String gender) {
+    selectedGender.value = gender;
+    try {
+      Get.find<SharedPreferences>().setString('user_gender', gender);
+    } catch (_) {}
+  }
+
+  void setAge(int age) {
+    final clamped = age.clamp(10, 80);
+    selectedAge.value = clamped;
+    try {
+      Get.find<SharedPreferences>().setInt('user_age', clamped);
+    } catch (_) {}
   }
 
   @override
@@ -155,7 +189,7 @@ class ScanController extends GetxController with WidgetsBindingObserver {
     capturedBytesForRoi.value = null;
   }
 
-  /// Proses gambar (dengan ROI opsional atau lewati)
+  /// Proses gambar dengan gender & age pengguna untuk dataset tinggi badan
   Future<void> processImage({Rect? roi}) async {
     final bytes = capturedBytesForRoi.value;
     if (bytes == null) return;
@@ -168,6 +202,8 @@ class ScanController extends GetxController with WidgetsBindingObserver {
         fileName: capturedFileName ?? 'outfit.jpg',
         source: capturedSource,
         roiNormalized: roi,
+        gender: selectedGender.value,
+        age: selectedAge.value,
       );
 
       // Tutup layar ROI
