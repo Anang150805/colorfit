@@ -1,15 +1,28 @@
 import 'dart:typed_data';
 
-/// Model hasil pemrosesan Computer Vision on-device
+/// Model hasil pemrosesan Computer Vision on-device (ColorFit V15.4)
 class DetectionResult {
+  // Informasi utama (representasi dominan / item utama untuk kompatibilitas ke AI recommendation)
   final String name;
   final String hex;
   final List<int> rgb;
   final List<double> hsv;
   final List<double> lab;
   final double deltaE;
-  final List<StepThumbnail> processingSteps;
-  final List<StepThumbnail> segmentationSteps;
+
+  // Visualisasi pipeline (sesuai Colab V15.4)
+  final List<StepThumbnail> processingSteps; // 1. Asli, 2. Resize, 3. Noise Reduction, 4. Filtering, 5. Sharpening
+  final List<OutfitSegmentMask> segmentationMasks; // Mask tiap item outfit
+  final List<OutfitItemDetection> detectedItems; // Deteksi item pakaian (Topi/Kerudung, Outer, Baju, Celana, Sepatu)
+
+  // Estimasi Tinggi Badan & Pose Keypoints (YOLO Pose + Height V2)
+  final double estimatedHeightCm;
+  final PoseDetectionResult poseResult;
+
+  // Anotasi utuh (Foto dengan bounding box per item + pose skeleton)
+  final Uint8List annotatedImageBytes;
+
+  // Metadata file
   final String fileName;
   final int fileSizeBytes;
   final int width;
@@ -25,7 +38,11 @@ class DetectionResult {
     required this.lab,
     required this.deltaE,
     required this.processingSteps,
-    required this.segmentationSteps,
+    required this.segmentationMasks,
+    required this.detectedItems,
+    required this.estimatedHeightCm,
+    required this.poseResult,
+    required this.annotatedImageBytes,
     required this.fileName,
     required this.fileSizeBytes,
     required this.width,
@@ -41,12 +58,88 @@ class DetectionResult {
   }
 }
 
-/// Thumbnail per tahapan image processing / segmentation
+/// Item deteksi pakaian (Topi, Kerudung, Outer, Baju, Celana, Rok, Sepatu)
+class OutfitItemDetection {
+  final String item; // 'Topi', 'Outer', 'Baju', 'Celana', 'Sepatu', 'Kerudung'
+  final String colorName; // misal 'Hitam', 'Biru', 'Tosca'
+  final String hex;
+  final List<int> rgb;
+  final List<double> hsv;
+  final double confidence; // 0.0 - 1.0
+  final int pixelCount; // Jumlah piksel terpilih
+  final Uint8List cropImageBytes; // Foto Asli area item
+  final Uint8List maskObjectBytes; // Mask Objek (tint kuning)
+  final Uint8List selectedPixelsBytes; // Piksel Warna Terpilih (titik hijau sampling)
+  final Uint8List binaryMaskBytes; // Mask Piksel Warna (biner hitam-putih)
+
+  OutfitItemDetection({
+    required this.item,
+    required this.colorName,
+    required this.hex,
+    required this.rgb,
+    required this.hsv,
+    required this.confidence,
+    required this.pixelCount,
+    required this.cropImageBytes,
+    required this.maskObjectBytes,
+    required this.selectedPixelsBytes,
+    required this.binaryMaskBytes,
+  });
+}
+
+/// Mask biner per item pada tahapan image segmentation
+class OutfitSegmentMask {
+  final String label; // misal 'Topi', 'Outer', 'Baju', 'Celana', 'Sepatu'
+  final Uint8List maskBytes; // gambar biner hitam-putih
+
+  OutfitSegmentMask({required this.label, required this.maskBytes});
+}
+
+/// Hasil deteksi 17 Keypoints YOLO Pose
+class PoseDetectionResult {
+  final int visibleCount; // e.g. 17
+  final int totalCount; // 17
+  final bool isQualityOk; // true jika kepala & kaki terlihat
+  final List<KeypointItem> keypoints;
+  final Uint8List skeletonVisualBytes; // Gambar visualisasi stickman / pose
+
+  PoseDetectionResult({
+    required this.visibleCount,
+    this.totalCount = 17,
+    required this.isQualityOk,
+    required this.keypoints,
+    required this.skeletonVisualBytes,
+  });
+}
+
+/// Status per titik keypoint
+class KeypointItem {
+  final String name; // e.g. 'Hidung', 'Bahu Kiri', etc.
+  final double x;
+  final double y;
+  final double confidence;
+  final bool isVisible;
+
+  KeypointItem({
+    required this.name,
+    required this.x,
+    required this.y,
+    required this.confidence,
+    required this.isVisible,
+  });
+}
+
+/// Thumbnail per tahapan image processing
 class StepThumbnail {
   final String label;
+  final String subtitle;
   final Uint8List pngBytes;
 
-  StepThumbnail({required this.label, required this.pngBytes});
+  StepThumbnail({
+    required this.label,
+    this.subtitle = '',
+    required this.pngBytes,
+  });
 }
 
 /// Referensi warna terdaftar dari color_reference.csv

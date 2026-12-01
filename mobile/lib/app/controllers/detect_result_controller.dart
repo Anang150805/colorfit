@@ -3,13 +3,19 @@ import 'package:mobile/app/models/detection_result.dart';
 import 'package:mobile/app/routes/app_routes.dart';
 import 'package:mobile/app/services/ai_service.dart';
 
-/// Controller Halaman Hasil Deteksi Warna ("AI Color Detection Studio")
+/// Controller Halaman Hasil Analisis Outfit ("AI Color Detection Studio / Hasil Analisis Outfit")
 class DetectResultController extends GetxController {
   late DetectionResult detectionResult;
   String undertone = 'warm';
 
-  final RxBool isProcessingStepsExpanded = true.obs;
-  final RxBool isSegmentationStepsExpanded = true.obs;
+  // State Accordion / Collapse Section
+  final RxBool isImageProcessingExpanded = true.obs;
+  final RxBool isImageSegmentationExpanded = true.obs;
+  final RxBool isMaskDiagnosticExpanded = true.obs;
+  final RxBool isYoloPoseExpanded = true.obs;
+
+  // Tab Item yang aktif pada Diagnostik Mask & Pixel (misal: 'Topi', 'Outer', 'Baju', 'Celana', 'Sepatu')
+  final RxString selectedDiagnosticItem = 'Topi'.obs;
 
   @override
   void onInit() {
@@ -18,15 +24,30 @@ class DetectResultController extends GetxController {
     if (args != null) {
       detectionResult = args['detectionResult'] as DetectionResult;
       undertone = args['undertone']?.toString() ?? 'warm';
+      if (detectionResult.detectedItems.isNotEmpty) {
+        selectedDiagnosticItem.value = detectionResult.detectedItems.first.item;
+      }
     }
   }
 
-  void toggleProcessingSteps() {
-    isProcessingStepsExpanded.value = !isProcessingStepsExpanded.value;
+  void selectDiagnosticItem(String itemName) {
+    selectedDiagnosticItem.value = itemName;
   }
 
-  void toggleSegmentationSteps() {
-    isSegmentationStepsExpanded.value = !isSegmentationStepsExpanded.value;
+  void toggleImageProcessing() {
+    isImageProcessingExpanded.value = !isImageProcessingExpanded.value;
+  }
+
+  void toggleImageSegmentation() {
+    isImageSegmentationExpanded.value = !isImageSegmentationExpanded.value;
+  }
+
+  void toggleMaskDiagnostic() {
+    isMaskDiagnosticExpanded.value = !isMaskDiagnosticExpanded.value;
+  }
+
+  void toggleYoloPose() {
+    isYoloPoseExpanded.value = !isYoloPoseExpanded.value;
   }
 
   /// Menjalankan inferensi AI on-device dan lanjut ke Dashboard Rekomendasi
@@ -69,7 +90,7 @@ class DetectResultController extends GetxController {
         'dtResult': dtResult,
         'knnResult': knnResult,
         'palette': palette,
-        'isFromAnalysis': true, // Tandai bahwa ini dari alur pemindaian aktif (perlu disimpan ke Firestore)
+        'isFromAnalysis': true,
       },
     );
   }
