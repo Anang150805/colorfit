@@ -1,0 +1,7 @@
+
+# Python & Backend Cache
+backend/venv/
+**/__pycache__/
+*.pyc
+backend/artifacts/
+inspect_colab.py
