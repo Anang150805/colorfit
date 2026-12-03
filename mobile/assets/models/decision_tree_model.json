@@ -1,5 +1,5 @@
 {
-  "model": "Decision Tree",
+  "model": "DecisionTreeClassifier",
   "features": [
     "undertone_cool",
     "undertone_neutral",
@@ -14,65 +14,455 @@
   ],
   "root": {
     "type": "split",
-    "feature": "value",
-    "threshold": 39.60499954223633,
+    "feature": "undertone_neutral",
+    "threshold": 0.5,
     "left": {
       "type": "split",
-      "feature": "undertone_cool",
-      "threshold": 0.5,
-      "left": {
-        "type": "leaf",
-        "prediction": 0,
-        "class_counts": [
-          1.0,
-          0.0
-        ]
-      },
-      "right": {
-        "type": "leaf",
-        "prediction": 1,
-        "class_counts": [
-          0.0,
-          1.0
-        ]
-      }
-    },
-    "right": {
-      "type": "split",
-      "feature": "red",
-      "threshold": 17.0,
+      "feature": "hue_sin",
+      "threshold": 0.978232204914093,
       "left": {
         "type": "split",
-        "feature": "undertone_warm",
-        "threshold": 0.5,
+        "feature": "saturation",
+        "threshold": 42.73499870300293,
         "left": {
           "type": "split",
-          "feature": "value",
-          "threshold": 70.97999954223633,
+          "feature": "green",
+          "threshold": 177.0,
           "left": {
+            "type": "leaf",
+            "prediction": 0,
+            "class_counts": [
+              1.0,
+              0.0
+            ]
+          },
+          "right": {
             "type": "split",
-            "feature": "value",
-            "threshold": 58.03999900817871,
+            "feature": "saturation",
+            "threshold": 4.315000057220459,
             "left": {
-              "type": "leaf",
-              "prediction": 1,
-              "class_counts": [
-                0.0,
-                1.0
-              ]
+              "type": "split",
+              "feature": "undertone_cool",
+              "threshold": 0.5,
+              "left": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              },
+              "right": {
+                "type": "split",
+                "feature": "green",
+                "threshold": 201.5,
+                "left": {
+                  "type": "leaf",
+                  "prediction": 1,
+                  "class_counts": [
+                    0.0,
+                    1.0
+                  ]
+                },
+                "right": {
+                  "type": "split",
+                  "feature": "red",
+                  "threshold": 251.5,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      0.5055762081784386,
+                      0.4944237918215613
+                    ]
+                  }
+                }
+              }
             },
             "right": {
-              "type": "leaf",
-              "prediction": 1,
-              "class_counts": [
-                0.3386243386243386,
-                0.6613756613756613
-              ]
+              "type": "split",
+              "feature": "red",
+              "threshold": 207.0,
+              "left": {
+                "type": "split",
+                "feature": "green",
+                "threshold": 253.0,
+                "left": {
+                  "type": "split",
+                  "feature": "red",
+                  "threshold": 185.0,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  },
+                  "right": {
+                    "type": "split",
+                    "feature": "undertone_cool",
+                    "threshold": 0.5,
+                    "left": {
+                      "type": "leaf",
+                      "prediction": 1,
+                      "class_counts": [
+                        0.33830845771144274,
+                        0.6616915422885572
+                      ]
+                    },
+                    "right": {
+                      "type": "leaf",
+                      "prediction": 0,
+                      "class_counts": [
+                        1.0,
+                        0.0
+                      ]
+                    }
+                  }
+                },
+                "right": {
+                  "type": "split",
+                  "feature": "undertone_cool",
+                  "threshold": 0.5,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 1,
+                    "class_counts": [
+                      0.0,
+                      1.0
+                    ]
+                  }
+                }
+              },
+              "right": {
+                "type": "split",
+                "feature": "undertone_cool",
+                "threshold": 0.5,
+                "left": {
+                  "type": "split",
+                  "feature": "hue_sin",
+                  "threshold": 0.19945456087589264,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 1,
+                    "class_counts": [
+                      0.0,
+                      1.0
+                    ]
+                  }
+                },
+                "right": {
+                  "type": "split",
+                  "feature": "hue_sin",
+                  "threshold": 0.19945456087589264,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 1,
+                    "class_counts": [
+                      0.0,
+                      1.0
+                    ]
+                  },
+                  "right": {
+                    "type": "split",
+                    "feature": "red",
+                    "threshold": 235.5,
+                    "left": {
+                      "type": "leaf",
+                      "prediction": 0,
+                      "class_counts": [
+                        1.0,
+                        0.0
+                      ]
+                    },
+                    "right": {
+                      "type": "leaf",
+                      "prediction": 0,
+                      "class_counts": [
+                        1.0,
+                        0.0
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "right": {
+          "type": "split",
+          "feature": "hue_cos",
+          "threshold": 0.9516410231590271,
+          "left": {
+            "type": "split",
+            "feature": "red",
+            "threshold": 24.0,
+            "left": {
+              "type": "split",
+              "feature": "undertone_warm",
+              "threshold": 0.5,
+              "left": {
+                "type": "split",
+                "feature": "hue_sin",
+                "threshold": 0.18560288846492773,
+                "left": {
+                  "type": "split",
+                  "feature": "hue_cos",
+                  "threshold": -0.659125030040741,
+                  "left": {
+                    "type": "split",
+                    "feature": "green",
+                    "threshold": 83.0,
+                    "left": {
+                      "type": "leaf",
+                      "prediction": 1,
+                      "class_counts": [
+                        0.0,
+                        1.0
+                      ]
+                    },
+                    "right": {
+                      "type": "leaf",
+                      "prediction": 1,
+                      "class_counts": [
+                        0.0,
+                        1.0
+                      ]
+                    }
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  }
+                },
+                "right": {
+                  "type": "leaf",
+                  "prediction": 0,
+                  "class_counts": [
+                    1.0,
+                    0.0
+                  ]
+                }
+              },
+              "right": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              }
+            },
+            "right": {
+              "type": "split",
+              "feature": "blue",
+              "threshold": 7.0,
+              "left": {
+                "type": "split",
+                "feature": "undertone_warm",
+                "threshold": 0.5,
+                "left": {
+                  "type": "split",
+                  "feature": "hue_sin",
+                  "threshold": 0.9161108732223511,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 1,
+                    "class_counts": [
+                      0.0,
+                      1.0
+                    ]
+                  }
+                },
+                "right": {
+                  "type": "split",
+                  "feature": "hue_sin",
+                  "threshold": 0.9161108732223511,
+                  "left": {
+                    "type": "split",
+                    "feature": "hue_sin",
+                    "threshold": 0.7828286290168762,
+                    "left": {
+                      "type": "split",
+                      "feature": "hue_cos",
+                      "threshold": 0.7370528876781464,
+                      "left": {
+                        "type": "leaf",
+                        "prediction": 0,
+                        "class_counts": [
+                          1.0,
+                          0.0
+                        ]
+                      },
+                      "right": {
+                        "type": "split",
+                        "feature": "hue_cos",
+                        "threshold": 0.8628050982952118,
+                        "left": {
+                          "type": "leaf",
+                          "prediction": 1,
+                          "class_counts": [
+                            0.0,
+                            1.0
+                          ]
+                        },
+                        "right": {
+                          "type": "split",
+                          "feature": "red",
+                          "threshold": 177.0,
+                          "left": {
+                            "type": "leaf",
+                            "prediction": 0,
+                            "class_counts": [
+                              1.0,
+                              0.0
+                            ]
+                          },
+                          "right": {
+                            "type": "leaf",
+                            "prediction": 1,
+                            "class_counts": [
+                              0.0,
+                              1.0
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "leaf",
+                      "prediction": 1,
+                      "class_counts": [
+                        0.0,
+                        1.0
+                      ]
+                    }
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  }
+                }
+              },
+              "right": {
+                "type": "split",
+                "feature": "undertone_warm",
+                "threshold": 0.5,
+                "left": {
+                  "type": "split",
+                  "feature": "hue_sin",
+                  "threshold": 0.1312577724456787,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 1,
+                    "class_counts": [
+                      0.0,
+                      1.0
+                    ]
+                  },
+                  "right": {
+                    "type": "split",
+                    "feature": "blue",
+                    "threshold": 118.0,
+                    "left": {
+                      "type": "leaf",
+                      "prediction": 0,
+                      "class_counts": [
+                        1.0,
+                        0.0
+                      ]
+                    },
+                    "right": {
+                      "type": "leaf",
+                      "prediction": 1,
+                      "class_counts": [
+                        0.0,
+                        1.0
+                      ]
+                    }
+                  }
+                },
+                "right": {
+                  "type": "split",
+                  "feature": "hue_sin",
+                  "threshold": 0.1312577724456787,
+                  "left": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  },
+                  "right": {
+                    "type": "split",
+                    "feature": "blue",
+                    "threshold": 118.0,
+                    "left": {
+                      "type": "leaf",
+                      "prediction": 1,
+                      "class_counts": [
+                        0.0,
+                        1.0
+                      ]
+                    },
+                    "right": {
+                      "type": "leaf",
+                      "prediction": 0,
+                      "class_counts": [
+                        1.0,
+                        0.0
+                      ]
+                    }
+                  }
+                }
+              }
             }
           },
           "right": {
             "type": "split",
-            "feature": "undertone_neutral",
+            "feature": "undertone_warm",
             "threshold": 0.5,
             "left": {
               "type": "leaf",
@@ -83,6 +473,326 @@
               ]
             },
             "right": {
+              "type": "split",
+              "feature": "hue_sin",
+              "threshold": -0.07183267176151276,
+              "left": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              },
+              "right": {
+                "type": "split",
+                "feature": "green",
+                "threshold": 129.0,
+                "left": {
+                  "type": "leaf",
+                  "prediction": 1,
+                  "class_counts": [
+                    0.0,
+                    1.0
+                  ]
+                },
+                "right": {
+                  "type": "leaf",
+                  "prediction": 0,
+                  "class_counts": [
+                    1.0,
+                    0.0
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "type": "leaf",
+        "prediction": 0,
+        "class_counts": [
+          1.0,
+          0.0
+        ]
+      }
+    },
+    "right": {
+      "type": "split",
+      "feature": "saturation",
+      "threshold": 42.73499870300293,
+      "left": {
+        "type": "split",
+        "feature": "green",
+        "threshold": 177.0,
+        "left": {
+          "type": "leaf",
+          "prediction": 1,
+          "class_counts": [
+            0.0,
+            1.0
+          ]
+        },
+        "right": {
+          "type": "split",
+          "feature": "saturation",
+          "threshold": 4.315000057220459,
+          "left": {
+            "type": "split",
+            "feature": "value",
+            "threshold": 79.02000045776367,
+            "left": {
+              "type": "leaf",
+              "prediction": 0,
+              "class_counts": [
+                1.0,
+                0.0
+              ]
+            },
+            "right": {
+              "type": "split",
+              "feature": "green",
+              "threshold": 251.5,
+              "left": {
+                "type": "leaf",
+                "prediction": 1,
+                "class_counts": [
+                  0.0,
+                  1.0
+                ]
+              },
+              "right": {
+                "type": "leaf",
+                "prediction": 1,
+                "class_counts": [
+                  0.20359281437125748,
+                  0.7964071856287425
+                ]
+              }
+            }
+          },
+          "right": {
+            "type": "split",
+            "feature": "red",
+            "threshold": 207.0,
+            "left": {
+              "type": "split",
+              "feature": "green",
+              "threshold": 253.0,
+              "left": {
+                "type": "split",
+                "feature": "hue_cos",
+                "threshold": 0.10076570510864258,
+                "left": {
+                  "type": "leaf",
+                  "prediction": 1,
+                  "class_counts": [
+                    0.0,
+                    1.0
+                  ]
+                },
+                "right": {
+                  "type": "leaf",
+                  "prediction": 1,
+                  "class_counts": [
+                    0.33830845771144274,
+                    0.6616915422885572
+                  ]
+                }
+              },
+              "right": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              }
+            },
+            "right": {
+              "type": "split",
+              "feature": "red",
+              "threshold": 225.0,
+              "left": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              },
+              "right": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "type": "split",
+        "feature": "hue_sin",
+        "threshold": 0.978232204914093,
+        "left": {
+          "type": "split",
+          "feature": "green",
+          "threshold": 217.0,
+          "left": {
+            "type": "split",
+            "feature": "green",
+            "threshold": 200.5,
+            "left": {
+              "type": "split",
+              "feature": "hue_sin",
+              "threshold": 0.5049712657928467,
+              "left": {
+                "type": "split",
+                "feature": "green",
+                "threshold": 129.5,
+                "left": {
+                  "type": "split",
+                  "feature": "green",
+                  "threshold": 94.0,
+                  "left": {
+                    "type": "split",
+                    "feature": "value",
+                    "threshold": 62.939998626708984,
+                    "left": {
+                      "type": "split",
+                      "feature": "saturation",
+                      "threshold": 75.95999908447266,
+                      "left": {
+                        "type": "leaf",
+                        "prediction": 0,
+                        "class_counts": [
+                          1.0,
+                          0.0
+                        ]
+                      },
+                      "right": {
+                        "type": "leaf",
+                        "prediction": 1,
+                        "class_counts": [
+                          0.0,
+                          1.0
+                        ]
+                      }
+                    },
+                    "right": {
+                      "type": "split",
+                      "feature": "saturation",
+                      "threshold": 71.4900016784668,
+                      "left": {
+                        "type": "leaf",
+                        "prediction": 1,
+                        "class_counts": [
+                          0.0,
+                          1.0
+                        ]
+                      },
+                      "right": {
+                        "type": "split",
+                        "feature": "hue_sin",
+                        "threshold": -0.7204439043998718,
+                        "left": {
+                          "type": "split",
+                          "feature": "hue_sin",
+                          "threshold": -0.9288370311260223,
+                          "left": {
+                            "type": "leaf",
+                            "prediction": 0,
+                            "class_counts": [
+                              1.0,
+                              0.0
+                            ]
+                          },
+                          "right": {
+                            "type": "leaf",
+                            "prediction": 1,
+                            "class_counts": [
+                              0.0,
+                              1.0
+                            ]
+                          }
+                        },
+                        "right": {
+                          "type": "leaf",
+                          "prediction": 0,
+                          "class_counts": [
+                            1.0,
+                            0.0
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "leaf",
+                    "prediction": 0,
+                    "class_counts": [
+                      1.0,
+                      0.0
+                    ]
+                  }
+                },
+                "right": {
+                  "type": "leaf",
+                  "prediction": 1,
+                  "class_counts": [
+                    0.0,
+                    1.0
+                  ]
+                }
+              },
+              "right": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              }
+            },
+            "right": {
+              "type": "split",
+              "feature": "saturation",
+              "threshold": 71.45999908447266,
+              "left": {
+                "type": "leaf",
+                "prediction": 0,
+                "class_counts": [
+                  1.0,
+                  0.0
+                ]
+              },
+              "right": {
+                "type": "leaf",
+                "prediction": 1,
+                "class_counts": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          },
+          "right": {
+            "type": "split",
+            "feature": "green",
+            "threshold": 221.0,
+            "left": {
+              "type": "leaf",
+              "prediction": 0,
+              "class_counts": [
+                1.0,
+                0.0
+              ]
+            },
+            "right": {
               "type": "leaf",
               "prediction": 0,
               "class_counts": [
@@ -93,72 +803,12 @@
           }
         },
         "right": {
-          "type": "split",
-          "feature": "hue_cos",
-          "threshold": -0.9949253797531128,
-          "left": {
-            "type": "leaf",
-            "prediction": 0,
-            "class_counts": [
-              1.0,
-              0.0
-            ]
-          },
-          "right": {
-            "type": "leaf",
-            "prediction": 0,
-            "class_counts": [
-              1.0,
-              0.0
-            ]
-          }
-        }
-      },
-      "right": {
-        "type": "split",
-        "feature": "hue_cos",
-        "threshold": -0.9966767430305481,
-        "left": {
           "type": "leaf",
-          "prediction": 0,
+          "prediction": 1,
           "class_counts": [
-            1.0,
-            0.0
+            0.0,
+            1.0
           ]
-        },
-        "right": {
-          "type": "split",
-          "feature": "hue_cos",
-          "threshold": -0.9938767552375793,
-          "left": {
-            "type": "leaf",
-            "prediction": 1,
-            "class_counts": [
-              0.0,
-              1.0
-            ]
-          },
-          "right": {
-            "type": "split",
-            "feature": "blue",
-            "threshold": 252.5,
-            "left": {
-              "type": "leaf",
-              "prediction": 0,
-              "class_counts": [
-                0.5059288537549407,
-                0.4940711462450592
-              ]
-            },
-            "right": {
-              "type": "leaf",
-              "prediction": 1,
-              "class_counts": [
-                0.4175209692451072,
-                0.5824790307548927
-              ]
-            }
-          }
         }
       }
     }

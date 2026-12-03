@@ -1,0 +1,1022 @@
+[
+  {
+    "color": "amber",
+    "undertone": "warm",
+    "hex": "#FFBF00",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      255.0,
+      191.0,
+      0.0,
+      0.70636591311755,
+      0.7078468738262603,
+      100.0,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 1
+  },
+  {
+    "color": "bold blue",
+    "undertone": "warm",
+    "hex": "#0000CD",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      205.0,
+      -0.8660254037844385,
+      -0.5000000000000004,
+      100.0,
+      80.39
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "bright pink",
+    "undertone": "warm",
+    "hex": "#FF007F",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      255.0,
+      0.0,
+      127.0,
+      -0.4981851053394906,
+      0.8670707011644901,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "bright teal",
+    "undertone": "warm",
+    "hex": "#00BFA5",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      191.0,
+      165.0,
+      0.14211066855530619,
+      -0.9898507755630461,
+      100.0,
+      74.9
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "champagne",
+    "undertone": "warm",
+    "hex": "#F7E7CE",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      247.0,
+      231.0,
+      206.0,
+      0.5960847478029567,
+      0.8029215238344812,
+      16.6,
+      96.86
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "copper",
+    "undertone": "warm",
+    "hex": "#B87333",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      184.0,
+      115.0,
+      51.0,
+      0.48282392487422743,
+      0.8757174530458134,
+      72.28,
+      72.16
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "forest green",
+    "undertone": "warm",
+    "hex": "#228B22",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      34.0,
+      139.0,
+      34.0,
+      0.8660254037844387,
+      -0.4999999999999998,
+      75.54,
+      54.51
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 0
+  },
+  {
+    "color": "gold",
+    "undertone": "warm",
+    "hex": "#FFD700",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      255.0,
+      215.0,
+      0.0,
+      0.7726227803553256,
+      0.6348653709850667,
+      100.0,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "icy blue",
+    "undertone": "warm",
+    "hex": "#DFF6FF",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      223.0,
+      246.0,
+      255.0,
+      -0.29036818494705235,
+      -0.9569149999715515,
+      12.55,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "magenta",
+    "undertone": "warm",
+    "hex": "#FF00FF",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      255.0,
+      0.0,
+      255.0,
+      -0.8660254037844386,
+      0.5000000000000001,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "peach",
+    "undertone": "warm",
+    "hex": "#FFE5B4",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      255.0,
+      229.0,
+      180.0,
+      0.6320293026648509,
+      0.7749444887041795,
+      29.41,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "periwinkle",
+    "undertone": "warm",
+    "hex": "#CCCCFF",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      204.0,
+      204.0,
+      255.0,
+      -0.8660254037844385,
+      -0.5000000000000004,
+      20.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 0
+  },
+  {
+    "color": "rich gold",
+    "undertone": "warm",
+    "hex": "#D4AF37",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      212.0,
+      175.0,
+      55.0,
+      0.7176402840153454,
+      0.6964139736955128,
+      74.06,
+      83.14
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "soft lilac",
+    "undertone": "warm",
+    "hex": "#D8BFD8",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      216.0,
+      191.0,
+      216.0,
+      -0.8660254037844386,
+      0.5000000000000001,
+      11.57,
+      84.71
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "tangerine",
+    "undertone": "warm",
+    "hex": "#F28500",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      242.0,
+      133.0,
+      0.0,
+      0.5443462505846606,
+      0.8388606317347488,
+      100.0,
+      94.9
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "turquoise",
+    "undertone": "warm",
+    "hex": "#40E0D0",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      64.0,
+      224.0,
+      208.0,
+      0.10452846326765373,
+      -0.9945218953682733,
+      71.43,
+      87.84
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "warm white",
+    "undertone": "warm",
+    "hex": "#FDF5E6",
+    "features": [
+      0.0,
+      0.0,
+      1.0,
+      253.0,
+      245.0,
+      230.0,
+      0.6310820579095924,
+      0.7757160796223022,
+      9.09,
+      99.22
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "amber",
+    "undertone": "cool",
+    "hex": "#FFBF00",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      255.0,
+      191.0,
+      0.0,
+      0.70636591311755,
+      0.7078468738262603,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "bold blue",
+    "undertone": "cool",
+    "hex": "#0000CD",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      205.0,
+      -0.8660254037844385,
+      -0.5000000000000004,
+      100.0,
+      80.39
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 1
+  },
+  {
+    "color": "bright pink",
+    "undertone": "cool",
+    "hex": "#FF007F",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      255.0,
+      0.0,
+      127.0,
+      -0.4981851053394906,
+      0.8670707011644901,
+      100.0,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "bright teal",
+    "undertone": "cool",
+    "hex": "#00BFA5",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      191.0,
+      165.0,
+      0.14211066855530619,
+      -0.9898507755630461,
+      100.0,
+      74.9
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 0
+  },
+  {
+    "color": "champagne",
+    "undertone": "cool",
+    "hex": "#F7E7CE",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      247.0,
+      231.0,
+      206.0,
+      0.5960847478029567,
+      0.8029215238344812,
+      16.6,
+      96.86
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "copper",
+    "undertone": "cool",
+    "hex": "#B87333",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      184.0,
+      115.0,
+      51.0,
+      0.48282392487422743,
+      0.8757174530458134,
+      72.28,
+      72.16
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "forest green",
+    "undertone": "cool",
+    "hex": "#228B22",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      34.0,
+      139.0,
+      34.0,
+      0.8660254037844387,
+      -0.4999999999999998,
+      75.54,
+      54.51
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "gold",
+    "undertone": "cool",
+    "hex": "#FFD700",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      255.0,
+      215.0,
+      0.0,
+      0.7726227803553256,
+      0.6348653709850667,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "icy blue",
+    "undertone": "cool",
+    "hex": "#DFF6FF",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      223.0,
+      246.0,
+      255.0,
+      -0.29036818494705235,
+      -0.9569149999715515,
+      12.55,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "magenta",
+    "undertone": "cool",
+    "hex": "#FF00FF",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      255.0,
+      0.0,
+      255.0,
+      -0.8660254037844386,
+      0.5000000000000001,
+      100.0,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "peach",
+    "undertone": "cool",
+    "hex": "#FFE5B4",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      255.0,
+      229.0,
+      180.0,
+      0.6320293026648509,
+      0.7749444887041795,
+      29.41,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "periwinkle",
+    "undertone": "cool",
+    "hex": "#CCCCFF",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      204.0,
+      204.0,
+      255.0,
+      -0.8660254037844385,
+      -0.5000000000000004,
+      20.0,
+      100.0
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 1
+  },
+  {
+    "color": "rich gold",
+    "undertone": "cool",
+    "hex": "#D4AF37",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      212.0,
+      175.0,
+      55.0,
+      0.7176402840153454,
+      0.6964139736955128,
+      74.06,
+      83.14
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "soft lilac",
+    "undertone": "cool",
+    "hex": "#D8BFD8",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      216.0,
+      191.0,
+      216.0,
+      -0.8660254037844386,
+      0.5000000000000001,
+      11.57,
+      84.71
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 0
+  },
+  {
+    "color": "tangerine",
+    "undertone": "cool",
+    "hex": "#F28500",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      242.0,
+      133.0,
+      0.0,
+      0.5443462505846606,
+      0.8388606317347488,
+      100.0,
+      94.9
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "turquoise",
+    "undertone": "cool",
+    "hex": "#40E0D0",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      64.0,
+      224.0,
+      208.0,
+      0.10452846326765373,
+      -0.9945218953682733,
+      71.43,
+      87.84
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "warm white",
+    "undertone": "cool",
+    "hex": "#FDF5E6",
+    "features": [
+      1.0,
+      0.0,
+      0.0,
+      253.0,
+      245.0,
+      230.0,
+      0.6310820579095924,
+      0.7757160796223022,
+      9.09,
+      99.22
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "amber",
+    "undertone": "neutral",
+    "hex": "#FFBF00",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      255.0,
+      191.0,
+      0.0,
+      0.70636591311755,
+      0.7078468738262603,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "bold blue",
+    "undertone": "neutral",
+    "hex": "#0000CD",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      205.0,
+      -0.8660254037844385,
+      -0.5000000000000004,
+      100.0,
+      80.39
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 0
+  },
+  {
+    "color": "bright pink",
+    "undertone": "neutral",
+    "hex": "#FF007F",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      255.0,
+      0.0,
+      127.0,
+      -0.4981851053394906,
+      0.8670707011644901,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "bright teal",
+    "undertone": "neutral",
+    "hex": "#00BFA5",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      191.0,
+      165.0,
+      0.14211066855530619,
+      -0.9898507755630461,
+      100.0,
+      74.9
+    ],
+    "actual": 1,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "champagne",
+    "undertone": "neutral",
+    "hex": "#F7E7CE",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      247.0,
+      231.0,
+      206.0,
+      0.5960847478029567,
+      0.8029215238344812,
+      16.6,
+      96.86
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "copper",
+    "undertone": "neutral",
+    "hex": "#B87333",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      184.0,
+      115.0,
+      51.0,
+      0.48282392487422743,
+      0.8757174530458134,
+      72.28,
+      72.16
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "forest green",
+    "undertone": "neutral",
+    "hex": "#228B22",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      34.0,
+      139.0,
+      34.0,
+      0.8660254037844387,
+      -0.4999999999999998,
+      75.54,
+      54.51
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 1
+  },
+  {
+    "color": "gold",
+    "undertone": "neutral",
+    "hex": "#FFD700",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      255.0,
+      215.0,
+      0.0,
+      0.7726227803553256,
+      0.6348653709850667,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "icy blue",
+    "undertone": "neutral",
+    "hex": "#DFF6FF",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      223.0,
+      246.0,
+      255.0,
+      -0.29036818494705235,
+      -0.9569149999715515,
+      12.55,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "magenta",
+    "undertone": "neutral",
+    "hex": "#FF00FF",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      255.0,
+      0.0,
+      255.0,
+      -0.8660254037844386,
+      0.5000000000000001,
+      100.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 1
+  },
+  {
+    "color": "peach",
+    "undertone": "neutral",
+    "hex": "#FFE5B4",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      255.0,
+      229.0,
+      180.0,
+      0.6320293026648509,
+      0.7749444887041795,
+      29.41,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "periwinkle",
+    "undertone": "neutral",
+    "hex": "#CCCCFF",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      204.0,
+      204.0,
+      255.0,
+      -0.8660254037844385,
+      -0.5000000000000004,
+      20.0,
+      100.0
+    ],
+    "actual": 0,
+    "dt_prediction": 1,
+    "knn_prediction": 0
+  },
+  {
+    "color": "rich gold",
+    "undertone": "neutral",
+    "hex": "#D4AF37",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      212.0,
+      175.0,
+      55.0,
+      0.7176402840153454,
+      0.6964139736955128,
+      74.06,
+      83.14
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "soft lilac",
+    "undertone": "neutral",
+    "hex": "#D8BFD8",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      216.0,
+      191.0,
+      216.0,
+      -0.8660254037844386,
+      0.5000000000000001,
+      11.57,
+      84.71
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 1
+  },
+  {
+    "color": "tangerine",
+    "undertone": "neutral",
+    "hex": "#F28500",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      242.0,
+      133.0,
+      0.0,
+      0.5443462505846606,
+      0.8388606317347488,
+      100.0,
+      94.9
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "turquoise",
+    "undertone": "neutral",
+    "hex": "#40E0D0",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      64.0,
+      224.0,
+      208.0,
+      0.10452846326765373,
+      -0.9945218953682733,
+      71.43,
+      87.84
+    ],
+    "actual": 1,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  },
+  {
+    "color": "warm white",
+    "undertone": "neutral",
+    "hex": "#FDF5E6",
+    "features": [
+      0.0,
+      1.0,
+      0.0,
+      253.0,
+      245.0,
+      230.0,
+      0.6310820579095924,
+      0.7757160796223022,
+      9.09,
+      99.22
+    ],
+    "actual": 0,
+    "dt_prediction": 0,
+    "knn_prediction": 0
+  }
+]

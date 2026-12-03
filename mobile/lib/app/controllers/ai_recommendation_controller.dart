@@ -11,7 +11,7 @@ import 'package:mobile/app/services/history_service.dart';
 class AiRecommendationController extends GetxController {
   final HistoryService _historyService = Get.find<HistoryService>();
 
-  // State data warna (plain — diset sekali di onInit, tidak berubah lagi)
+  // State data warna (plain Ã¢â‚¬â€ diset sekali di onInit, tidak berubah lagi)
   late String undertone;
   late String colorName;
   late String colorHex;
@@ -20,10 +20,13 @@ class AiRecommendationController extends GetxController {
   late List<double> lab;
   late double deltaE;
   Uint8List? originalImageBytes;
+  DetectionResult? detectionResult;
 
   // Reactive: diisi setelah async init/compute
   final Rx<Map<String, dynamic>> dtResult = Rx<Map<String, dynamic>>({});
   final Rx<Map<String, dynamic>> knnResult = Rx<Map<String, dynamic>>({});
+  final Rx<Map<String, dynamic>> selectedResult = Rx<Map<String, dynamic>>({});
+  final RxString bestModel = 'KNN'.obs;
   final RxList<Map<String, dynamic>> palette = RxList<Map<String, dynamic>>([]);
   final RxList<Map<String, dynamic>> modelComparisons =
       RxList<Map<String, dynamic>>([]);
@@ -65,6 +68,7 @@ class AiRecommendationController extends GetxController {
     } else if (args.containsKey('detectionResult')) {
       // --- Mode: Dari Alur Analisis Aktif ---
       final DetectionResult dr = args['detectionResult'];
+      detectionResult = dr;
       undertone = args['undertone']?.toString() ?? 'warm';
       colorName = dr.name;
       colorHex = dr.hex;
@@ -74,11 +78,38 @@ class AiRecommendationController extends GetxController {
       deltaE = dr.deltaE;
       originalImageBytes = dr.originalBytes;
 
-      // Ambil hasil yang sudah dihitung di DetectResultController
+      // Ambil hasil prediksi kedua model.
       dtResult.value = _safeMap(args['dtResult']);
       knnResult.value = _safeMap(args['knnResult']);
+
+      // Terima evaluasi lokal dari 10 data testing terdekat.
+      modelComparisons.assignAll(AIService.evaluateModelsOnTestSet());
+
+      // Terima model terbaik yang sudah dipilih sebelumnya.
+      bestModel.value = AIService.bestModel;
+
+      // Prediksi akhir wajib berasal dari model terbaik.
+      selectedResult.value = bestModel.value == 'KNN'
+          ? knnResult.value
+          : dtResult.value;
+
+      // Gunakan palet yang sudah dibuat berdasarkan model terpilih.
       palette.assignAll(_safePaletteList(args['palette']));
-      modelComparisons.assignAll(AIService.modelComparisons);
+
+      // Fallback jika palet belum dikirim.
+      if (palette.isEmpty) {
+        palette.assignAll(
+          AIService.generatePalette(
+            detectedName: colorName,
+            detectedHex: colorHex,
+            detectedHue: hsv[0],
+            undertone: undertone,
+            isRecommended: (selectedResult.value['label'] as int? ?? 0) == 1,
+            outfitColors: _outfitColors,
+          ),
+        );
+      }
+
       isLoading.value = false;
 
       // Simpan otomatis ke Firestore satu kali
@@ -98,7 +129,23 @@ class AiRecommendationController extends GetxController {
     }
   }
 
-  // ─────────────────────────── Helper type-safe ───────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Helper type-safe Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+
+  /// Semua warna outfit yang berhasil dideteksi Computer Vision.
+  List<Map<String, dynamic>> get _outfitColors {
+    final items = detectionResult?.detectedItems ?? [];
+
+    return items
+        .map(
+          (item) => <String, dynamic>{
+            'name': item.colorName,
+            'hex': item.hex,
+            'hue': item.hsv.isNotEmpty ? item.hsv[0] : 0.0,
+            'item': item.item,
+          },
+        )
+        .toList();
+  }
 
   static Map<String, dynamic> _safeMap(dynamic raw) {
     if (raw is Map<String, dynamic>) return raw;
@@ -118,39 +165,58 @@ class AiRecommendationController extends GetxController {
     return [];
   }
 
-  // ────────────────────────── Hitung Ulang AI ─────────────────────────────
+  // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Hitung Ulang AI Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
-  void _recomputeAI() {
-    isLoading.value = true;
-    AIService.init().then((_) {
-      final feats = AIService.extractFeatures(
-        undertone: undertone,
-        red: rgb[0],
-        green: rgb[1],
-        blue: rgb[2],
-        hue: hsv[0],
-        saturation: hsv[1],
-        value: hsv[2],
-      );
-      dtResult.value = AIService.predictDecisionTree(feats);
-      knnResult.value = AIService.predictKNN(feats);
-      final isRec = (knnResult.value['label'] as int?) == 1;
-      palette.assignAll(AIService.generatePalette(
+  /// Menentukan model terbaik berdasarkan evaluasi lokal data testing.
+  void _applyBestModel() {
+    modelComparisons.assignAll(AIService.evaluateModelsOnTestSet());
+
+    bestModel.value = AIService.bestModel;
+
+    selectedResult.value = bestModel.value == 'KNN'
+        ? knnResult.value
+        : dtResult.value;
+
+    final isRecommended = (selectedResult.value['label'] as int? ?? 0) == 1;
+
+    palette.assignAll(
+      AIService.generatePalette(
         detectedName: colorName,
         detectedHex: colorHex,
         detectedHue: hsv[0],
         undertone: undertone,
-        isRecommended: isRec,
-      ));
-      modelComparisons.assignAll(AIService.modelComparisons);
-      isLoading.value = false;
-    }).catchError((e, st) {
-      debugPrint('AiRecommendationController._recomputeAI error: $e\n$st');
-      isLoading.value = false;
-    });
+        isRecommended: isRecommended,
+        outfitColors: _outfitColors,
+      ),
+    );
   }
 
-  // ─────────────────────────── Simpan Riwayat ─────────────────────────────
+  void _recomputeAI() {
+    isLoading.value = true;
+    AIService.init()
+        .then((_) {
+          final feats = AIService.extractFeatures(
+            undertone: undertone,
+            red: rgb[0],
+            green: rgb[1],
+            blue: rgb[2],
+            hue: hsv[0],
+            saturation: hsv[1],
+            value: hsv[2],
+          );
+          dtResult.value = AIService.predictDecisionTree(feats);
+          knnResult.value = AIService.predictKNN(feats);
+
+          _applyBestModel();
+          isLoading.value = false;
+        })
+        .catchError((e, st) {
+          debugPrint('AiRecommendationController._recomputeAI error: $e\n$st');
+          isLoading.value = false;
+        });
+  }
+
+  // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Simpan Riwayat Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
   Future<void> _saveToHistory(DetectionResult dr) async {
     isSaving.value = true;
@@ -158,15 +224,16 @@ class AiRecommendationController extends GetxController {
     try {
       String? savedFileName;
       if (originalImageBytes != null) {
-        savedFileName =
-            await _historyService.saveLocalImage(originalImageBytes!);
+        savedFileName = await _historyService.saveLocalImage(
+          originalImageBytes!,
+        );
       }
 
       final aiObj = AiResult(
         dtLabel: (dtResult.value['label'] as int?) ?? 0,
         knnLabel: (knnResult.value['label'] as int?) ?? 0,
         knnScore1: (knnResult.value['score1'] as num?)?.toDouble() ?? 0.0,
-        recommendation: ((knnResult.value['label'] as int?) == 1)
+        recommendation: ((selectedResult.value['label'] as int?) == 1)
             ? 'Direkomendasikan'
             : 'Tidak direkomendasikan',
         comboPalettes: List<Map<String, dynamic>>.from(palette),
