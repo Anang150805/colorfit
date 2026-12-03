@@ -1,6 +1,13 @@
 {
   "dataset": "dataset_outfit_labeled.csv",
   "total_data": 252,
+  "training_data": 201,
+  "testing_data": 51,
+  "training_test_split": "80:20",
+  "split_method": "GroupShuffleSplit by color",
+  "training_groups": 67,
+  "testing_groups": 17,
+  "random_state": 42,
   "features": [
     "undertone_cool",
     "undertone_neutral",
@@ -15,10 +22,44 @@
   ],
   "target": "label_final",
   "label_definition": {
-    "0": "Tidak tercantum dalam rekomendasi dataset",
-    "1": "Tercantum dalam rekomendasi dataset"
+    "0": "Tidak Direkomendasikan",
+    "1": "Direkomendasikan"
   },
-  "training_test_split": "75:25",
-  "random_state": 42,
-  "note": "Dataset sumber bersifat sintetis"
+  "selection_metric": "F1, then Accuracy, then Recall",
+  "best_model": "KNN",
+  "evaluation": {
+    "Decision Tree": {
+      "accuracy": 0.6862745098039216,
+      "precision": 0.5263157894736842,
+      "recall": 0.5882352941176471,
+      "f1": 0.5555555555555556,
+      "confusion_matrix": [
+        [
+          25,
+          9
+        ],
+        [
+          7,
+          10
+        ]
+      ]
+    },
+    "KNN": {
+      "accuracy": 0.8235294117647058,
+      "precision": 0.7222222222222222,
+      "recall": 0.7647058823529411,
+      "f1": 0.7428571428571429,
+      "confusion_matrix": [
+        [
+          29,
+          5
+        ],
+        [
+          4,
+          13
+        ]
+      ]
+    }
+  },
+  "note": "Dataset sumber bersifat sintetis."
 }

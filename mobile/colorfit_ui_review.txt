@@ -1,0 +1,4745 @@
+
+
+========================================
+FILE: lib/app/views/detect_result_view.dart
+========================================
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:mobile/app/controllers/detect_result_controller.dart';
+import 'package:mobile/app/core/theme.dart';
+import 'package:mobile/app/core/utils.dart';
+import 'package:mobile/app/models/detection_result.dart';
+import 'package:mobile/app/widgets/app_card.dart';
+import 'package:mobile/app/widgets/gradient_background.dart';
+import 'package:mobile/app/widgets/primary_button.dart';
+
+/// Halaman Hasil Analisis Outfit ("ColorFit AI — Hasil Analisis Outfit")
+/// Sesuai Mockup Baru dan Pipeline Google Colab V15.4:
+/// 1. Header: Foto Anotasi Utuh + Ringkasan Deteksi (4-5 item) + Estimasi Tinggi Badan + Kualitas Pose (17/17 Keypoints).
+/// 2. Warna Setiap Item (Hasil Ekstraksi Warna): Swatch & Nilai HEX tiap item.
+/// 3. Detail Proses Analisis Computer Vision:
+///    - Tahap 1: Tahapan Image Processing (5 langkah horizontal bertahap)
+///    - Tahap 2: Tahapan Image Segmentation (Masking per item outfit)
+///    - Tahap 3: Diagnostik Mask & Pixel (4 panel: Foto Asli, Mask Objek, Piksel Terpilih, Mask Biner)
+///    - Tahap 4: YOLO Pose (Keypoints Tubuh 17 Titik + Checklist)
+/// 4. Tombol: "Lihat Rekomendasi Warna Outfit ->"
+class DetectResultView extends GetView<DetectResultController> {
+  const DetectResultView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final result = controller.detectionResult;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          children: const [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.auto_awesome_rounded, size: 14, color: AppTheme.primaryGradientStart),
+                SizedBox(width: 4),
+                Text('ColorFit AI', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryGradientStart)),
+              ],
+            ),
+            Text('Hasil Analisis Outfit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textNavy)),
+          ],
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textNavy, size: 20),
+          onPressed: () => Get.back(),
+        ),
+      ),
+      body: GradientBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. KARTU UTAMA: Foto Anotasi + Ringkasan + Estimasi Tinggi + Pose
+                _buildTopAnalysisSummary(result),
+                const SizedBox(height: 16),
+
+                // 2. WARNA SETIAP ITEM (HASIL EKSTRAKSI WARNA)
+                _buildColorExtractionSummary(result),
+                const SizedBox(height: 16),
+
+                // 3. HEADER DETAIL PROSES ANALISIS COMPUTER VISION
+                _buildSectionHeaderCard('Detail Proses Analisis Computer Vision', Icons.auto_awesome_motion_rounded),
+                const SizedBox(height: 12),
+
+                // 4. TAHAP 1: TAHAPAN IMAGE PROCESSING
+                _buildImageProcessingSection(result),
+                const SizedBox(height: 14),
+
+                // 5. TAHAP 2: TAHAPAN IMAGE SEGMENTATION
+                _buildImageSegmentationSection(result),
+                const SizedBox(height: 14),
+
+                // 6. TAHAP 3: DIAGNOSTIK MASK & PIXEL (INTERAKTIF TAB PER ITEM)
+                _buildMaskPixelDiagnosticSection(result),
+                const SizedBox(height: 14),
+
+                // 7. TAHAP 4: YOLO POSE — KEYPOINTS TUBUH
+                _buildYoloPoseSection(result),
+                const SizedBox(height: 24),
+
+                // 8. TOMBOL KE REKOMENDASI AI
+                PrimaryButton(
+                  text: 'Lihat Rekomendasi Warna Outfit',
+                  icon: Icons.auto_awesome_rounded,
+                  onPressed: controller.proceedToAiRecommendation,
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 1. KARTU ATAS: Foto Anotasi, Ringkasan, Tinggi Badan, Kualitas Pose
+  // ===========================================================================
+  Widget _buildTopAnalysisSummary(DetectionResult result) {
+    return AppCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Foto Anotasi Full Body
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.memory(
+              result.annotatedImageBytes,
+              width: 120,
+              height: 240,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          // Kolom Kanan: Ringkasan Deteksi + Estimasi Tinggi + Kualitas Pose
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Ringkasan Deteksi Item
+                Row(
+                  children: [
+                    const Icon(Icons.check_circle_rounded, color: AppTheme.success, size: 16),
+                    const SizedBox(width: 4),
+                    const Text('Ringkasan Deteksi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textNavy)),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20, top: 2),
+                  child: Text(
+                    '${result.detectedItems.length} item terdeteksi',
+                    style: const TextStyle(fontSize: 11, color: AppTheme.textLight, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // List Icon Item
+                ...result.detectedItems.map((item) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        _getItemIcon(item.item),
+                        const SizedBox(width: 6),
+                        Text(item.item, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textNavy)),
+                      ],
+                    ),
+                  );
+                }),
+                const SizedBox(height: 12),
+
+                // Card Estimasi Tinggi Badan
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryGradientStart.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.primaryGradientStart.withOpacity(0.2)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.accessibility_new_rounded, color: AppTheme.primaryGradientStart, size: 22),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Estimasi Tinggi Badan', style: TextStyle(fontSize: 10, color: AppTheme.textLight, fontWeight: FontWeight.w600)),
+                            Text(
+                              '${result.estimatedHeightCm.toStringAsFixed(1)} cm',
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textNavy),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Card Kualitas Pose (YOLO Pose)
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.blue.withOpacity(0.2)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Kualitas Pose (YOLO Pose)', style: TextStyle(fontSize: 9.5, color: AppTheme.textLight, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${result.poseResult.visibleCount} / 17',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.blue),
+                            ),
+                            const Text('Keypoints Terdeteksi', style: TextStyle(fontSize: 9, color: AppTheme.textLight)),
+                          ],
+                        ),
+                      ),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.memory(
+                          result.poseResult.skeletonVisualBytes,
+                          width: 32,
+                          height: 52,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 2. WARNA SETIAP ITEM (HASIL EKSTRAKSI WARNA)
+  // ===========================================================================
+  Widget _buildColorExtractionSummary(DetectionResult result) {
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.palette_outlined, size: 16, color: AppTheme.primaryGradientStart),
+              SizedBox(width: 6),
+              Text(
+                'Warna Setiap Item (Hasil Ekstraksi Warna)',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textNavy),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: result.detectedItems.map((item) {
+                final col = AppUtils.hexToColor(item.hex);
+                return Container(
+                  width: 78,
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgGradientTop,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.cardBorder),
+                  ),
+                  child: Column(
+                    children: [
+                      // Thumbnail Crop
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(
+                          item.cropImageBytes,
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(item.item, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppTheme.textNavy)),
+                      Text(item.colorName, style: const TextStyle(fontSize: 9.5, color: AppTheme.textLight)),
+                      Text('Conf: ${item.confidence.toStringAsFixed(2)}', style: const TextStyle(fontSize: 8, color: AppTheme.textLight)),
+                      const SizedBox(height: 4),
+                      // Swatch Kotak
+                      Container(
+                        width: double.infinity,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: col,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(item.hex, style: const TextStyle(fontSize: 8.5, fontFamily: 'monospace', fontWeight: FontWeight.w600, color: AppTheme.textNavy)),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 3. TAHAP 1: TAHAPAN IMAGE PROCESSING (5 LANGKAH COLAB)
+  // ===========================================================================
+  Widget _buildImageProcessingSection(DetectionResult result) {
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: AppTheme.primaryGradientStart, shape: BoxShape.circle),
+                child: const Text('1', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Tahapan Image Processing', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textNavy)),
+                    Text('Praproses gambar untuk meningkatkan kualitas deteksi', style: TextStyle(fontSize: 10, color: AppTheme.textLight)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: result.processingSteps.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final step = entry.value;
+                final isLast = idx == result.processingSteps.length - 1;
+
+                return Row(
+                  children: [
+                    Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.memory(
+                            step.pngBytes,
+                            width: 60,
+                            height: 80,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(step.label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppTheme.textNavy)),
+                        if (step.subtitle.isNotEmpty)
+                          Text(step.subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 8, color: AppTheme.textLight)),
+                      ],
+                    ),
+                    if (!isLast)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.textLight),
+                      ),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 4. TAHAP 2: TAHAPAN IMAGE SEGMENTATION
+  // ===========================================================================
+  Widget _buildImageSegmentationSection(DetectionResult result) {
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: AppTheme.primaryGradientStart, shape: BoxShape.circle),
+                child: const Text('2', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Tahapan Image Segmentation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textNavy)),
+                    Text('Memisahkan area setiap item outfit menggunakan segmentasi (masking)', style: TextStyle(fontSize: 10, color: AppTheme.textLight)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: result.segmentationMasks.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final mask = entry.value;
+                final isLast = idx == result.segmentationMasks.length - 1;
+
+                return Row(
+                  children: [
+                    Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            color: Colors.black,
+                            child: Image.memory(
+                              mask.maskBytes,
+                              width: 60,
+                              height: 60,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(mask.label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.textNavy)),
+                      ],
+                    ),
+                    if (!isLast)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.textLight),
+                      ),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 5. TAHAP 3: DIAGNOSTIK MASK & PIXEL (INTERAKTIF TAB PER ITEM)
+  // ===========================================================================
+  Widget _buildMaskPixelDiagnosticSection(DetectionResult result) {
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: AppTheme.primaryGradientStart, shape: BoxShape.circle),
+                child: const Text('3', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Diagnostik Mask & Pixel', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textNavy)),
+                    Text('Analisis detail area warna pada setiap item (mask, piksel, dan nilai warna)', style: TextStyle(fontSize: 10, color: AppTheme.textLight)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Tab Pilihan Item (Topi, Outer, Baju, Celana, Sepatu)
+          Obx(() {
+            final active = controller.selectedDiagnosticItem.value;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: result.detectedItems.map((item) {
+                  final isSelected = item.item.toLowerCase() == active.toLowerCase();
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      label: Text(item.item),
+                      selected: isSelected,
+                      onSelected: (_) => controller.selectDiagnosticItem(item.item),
+                      selectedColor: AppTheme.primaryGradientStart,
+                      backgroundColor: AppTheme.bgGradientTop,
+                      labelStyle: TextStyle(
+                        fontSize: 11,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected ? Colors.white : AppTheme.textNavy,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(color: isSelected ? AppTheme.primaryGradientStart : AppTheme.cardBorder),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+
+          // 4 Panel Diagnostik untuk Item yang Aktif
+          Obx(() {
+            final activeName = controller.selectedDiagnosticItem.value;
+            final activeItem = result.detectedItems.firstWhere(
+              (it) => it.item.toLowerCase() == activeName.toLowerCase(),
+              orElse: () => result.detectedItems.first,
+            );
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _diagnosticPanel('1. Foto Asli\n(Area ${activeItem.item})', activeItem.cropImageBytes),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.textLight),
+                      const SizedBox(width: 6),
+                      _diagnosticPanel('2. Mask Objek\n(Area Terpilih)', activeItem.maskObjectBytes),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.textLight),
+                      const SizedBox(width: 6),
+                      _diagnosticPanel('3. Piksel Terpilih\n(Titik Sampling)', activeItem.selectedPixelsBytes),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.textLight),
+                      const SizedBox(width: 6),
+                      _diagnosticPanel('4. Mask Piksel\n(Hasil Biner)', activeItem.binaryMaskBytes),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Kotak Parameter Warna Terpilih
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgGradientTop,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.cardBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppUtils.hexToColor(activeItem.hex),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            _paramText('Warna', activeItem.colorName),
+                            _paramText('HEX', activeItem.hex),
+                            _paramText('RGB', '(${activeItem.rgb[0]}, ${activeItem.rgb[1]}, ${activeItem.rgb[2]})'),
+                            _paramText('HSV', '(${activeItem.hsv[0].toStringAsFixed(0)}°, ${activeItem.hsv[1].toStringAsFixed(0)}%, ${activeItem.hsv[2].toStringAsFixed(0)}%)'),
+                            _paramText('Jumlah Piksel', '${activeItem.pixelCount} px'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _diagnosticPanel(String title, Uint8List imgBytes) {
+    return Column(
+      children: [
+        Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 8.5, color: AppTheme.textLight, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.memory(
+            imgBytes,
+            width: 64,
+            height: 64,
+            fit: BoxFit.cover,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _paramText(String label, String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('$label: ', style: const TextStyle(fontSize: 10, color: AppTheme.textLight, fontWeight: FontWeight.w600)),
+        Text(value, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.textNavy)),
+      ],
+    );
+  }
+
+  // ===========================================================================
+  // 6. TAHAP 4: YOLO POSE — KEYPOINTS TUBUH
+  // ===========================================================================
+  Widget _buildYoloPoseSection(DetectionResult result) {
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: AppTheme.primaryGradientStart, shape: BoxShape.circle),
+                child: const Text('4', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('YOLO Pose — (Keypoints Tubuh)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textNavy)),
+                    Text('Deteksi 17 titik anggota tubuh untuk analisis postur dan estimasi tinggi badan', style: TextStyle(fontSize: 10, color: AppTheme.textLight)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Visual Stickman
+              Container(
+                width: 90,
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.cardBorder),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.memory(
+                        result.poseResult.skeletonVisualBytes,
+                        width: 70,
+                        height: 110,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${result.poseResult.visibleCount} / 17',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // Checklist 17 Keypoints
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Detail Keypoints (17 Titik)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.textNavy)),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: result.poseResult.keypoints.map((kp) {
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.check_circle_rounded, size: 12, color: AppTheme.primaryGradientStart),
+                            const SizedBox(width: 3),
+                            Text(kp.name, style: const TextStyle(fontSize: 9.5, color: AppTheme.textNavy)),
+                          ],
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeaderCard(String title, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: AppTheme.primaryGradientStart),
+        const SizedBox(width: 8),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppTheme.textNavy)),
+      ],
+    );
+  }
+
+  Widget _getItemIcon(String item) {
+    final lower = item.toLowerCase();
+    IconData icon = Icons.checkroom_rounded;
+    if (lower.contains('topi') || lower.contains('kerudung') || lower.contains('hijab')) {
+      icon = Icons.face_rounded;
+    } else if (lower.contains('celana') || lower.contains('rok')) {
+      icon = Icons.airline_seat_legroom_extra_rounded;
+    } else if (lower.contains('sepatu')) {
+      icon = Icons.skateboarding_rounded;
+    }
+    return Icon(icon, size: 15, color: AppTheme.primaryGradientStart);
+  }
+}
+
+
+========================================
+FILE: lib/app/controllers/detect_result_controller.dart
+========================================
+import 'package:get/get.dart';
+import 'package:mobile/app/models/detection_result.dart';
+import 'package:mobile/app/routes/app_routes.dart';
+import 'package:mobile/app/services/ai_service.dart';
+
+/// Controller Halaman Hasil Analisis Outfit ("AI Color Detection Studio / Hasil Analisis Outfit")
+class DetectResultController extends GetxController {
+  late DetectionResult detectionResult;
+  String undertone = 'warm';
+
+  // State Accordion / Collapse Section
+  final RxBool isImageProcessingExpanded = true.obs;
+  final RxBool isImageSegmentationExpanded = true.obs;
+  final RxBool isMaskDiagnosticExpanded = true.obs;
+  final RxBool isYoloPoseExpanded = true.obs;
+
+  // Tab Item yang aktif pada Diagnostik Mask & Pixel (misal: 'Topi', 'Outer', 'Baju', 'Celana', 'Sepatu')
+  final RxString selectedDiagnosticItem = 'Topi'.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final args = Get.arguments as Map<String, dynamic>?;
+    if (args != null) {
+      detectionResult = args['detectionResult'] as DetectionResult;
+      undertone = args['undertone']?.toString() ?? 'warm';
+      if (detectionResult.detectedItems.isNotEmpty) {
+        selectedDiagnosticItem.value = detectionResult.detectedItems.first.item;
+      }
+    }
+  }
+
+  void selectDiagnosticItem(String itemName) {
+    selectedDiagnosticItem.value = itemName;
+  }
+
+  void toggleImageProcessing() {
+    isImageProcessingExpanded.value = !isImageProcessingExpanded.value;
+  }
+
+  void toggleImageSegmentation() {
+    isImageSegmentationExpanded.value = !isImageSegmentationExpanded.value;
+  }
+
+  void toggleMaskDiagnostic() {
+    isMaskDiagnosticExpanded.value = !isMaskDiagnosticExpanded.value;
+  }
+
+  void toggleYoloPose() {
+    isYoloPoseExpanded.value = !isYoloPoseExpanded.value;
+  }
+
+  /// Menjalankan inferensi AI on-device dan lanjut ke Dashboard Rekomendasi
+  Future<void> proceedToAiRecommendation() async {
+    // Pastikan AIService sudah siap
+    await AIService.init();
+
+    // 1. Ekstrak 10 fitur
+    final features = AIService.extractFeatures(
+      undertone: undertone,
+      red: detectionResult.rgb[0],
+      green: detectionResult.rgb[1],
+      blue: detectionResult.rgb[2],
+      hue: detectionResult.hsv[0],
+      saturation: detectionResult.hsv[1],
+      value: detectionResult.hsv[2],
+    );
+
+    // 2. Prediksi Decision Tree & KNN
+    final dtResult = AIService.predictDecisionTree(features);
+    final knnResult = AIService.predictKNN(features);
+
+    
+    // 3. Evaluasi kedua model menggunakan 10 data testing terdekat.
+    final modelComparisons =
+        AIService.evaluateModelsForInput(features);
+
+    // 4. Tentukan model terbaik berdasarkan evaluasi lokal.
+    final bestModel = AIService.bestModelForInput(features);
+
+    // 5. Ambil hasil prediksi model terbaik.
+    final selectedResult =
+        bestModel == 'KNN' ? knnResult : dtResult;
+
+    final isRecommended =
+        (selectedResult['label'] as int) == 1;
+
+    // 6. Bangun palet berdasarkan model terbaik.
+    final palette = AIService.generatePalette(
+      detectedName: detectionResult.name,
+      detectedHex: detectionResult.hex,
+      detectedHue: detectionResult.hsv[0],
+      undertone: undertone,
+      isRecommended: isRecommended,
+      outfitColors: detectionResult.detectedItems.map((item) =>
+          <String, dynamic>{
+            'name': item.colorName,
+            'hex': item.hex,
+            'hue': item.hsv.isNotEmpty ? item.hsv[0] : 0.0,
+            'item': item.item,
+          }).toList(),
+    );
+
+    // 4. Buka Halaman Rekomendasi AI
+    Get.toNamed(
+      Routes.AI_RECOMMENDATION,
+      arguments: {
+        'detectionResult': detectionResult,
+        'undertone': undertone,
+        'dtResult': dtResult,
+        'knnResult': knnResult,
+        'modelComparisons': modelComparisons,
+        'bestModel': bestModel,
+        'selectedResult': selectedResult,
+        'palette': palette,
+        'isFromAnalysis': true,
+      },
+    );
+  }
+}
+
+
+========================================
+FILE: lib/app/models/detection_result.dart
+========================================
+import 'dart:typed_data';
+
+/// Model hasil pemrosesan Computer Vision on-device (ColorFit V15.4)
+class DetectionResult {
+  // Informasi utama (representasi dominan / item utama untuk kompatibilitas ke AI recommendation)
+  final String name;
+  final String hex;
+  final List<int> rgb;
+  final List<double> hsv;
+  final List<double> lab;
+  final double deltaE;
+
+  // Visualisasi pipeline (sesuai Colab V15.4)
+  final List<StepThumbnail> processingSteps; // 1. Asli, 2. Resize, 3. Noise Reduction, 4. Filtering, 5. Sharpening
+  final List<OutfitSegmentMask> segmentationMasks; // Mask tiap item outfit
+  final List<OutfitItemDetection> detectedItems; // Deteksi item pakaian (Topi/Kerudung, Outer, Baju, Celana, Sepatu)
+
+  // Estimasi Tinggi Badan & Pose Keypoints (YOLO Pose + Height V2)
+  final double estimatedHeightCm;
+  final PoseDetectionResult poseResult;
+
+  // Anotasi utuh (Foto dengan bounding box per item + pose skeleton)
+  final Uint8List annotatedImageBytes;
+
+  // Metadata file
+  final String fileName;
+  final int fileSizeBytes;
+  final int width;
+  final int height;
+  final String source; // 'Kamera' atau 'Galeri Perangkat'
+  final Uint8List originalBytes;
+
+  DetectionResult({
+    required this.name,
+    required this.hex,
+    required this.rgb,
+    required this.hsv,
+    required this.lab,
+    required this.deltaE,
+    required this.processingSteps,
+    required this.segmentationMasks,
+    required this.detectedItems,
+    required this.estimatedHeightCm,
+    required this.poseResult,
+    required this.annotatedImageBytes,
+    required this.fileName,
+    required this.fileSizeBytes,
+    required this.width,
+    required this.height,
+    required this.source,
+    required this.originalBytes,
+  });
+
+  String get formattedFileSize {
+    if (fileSizeBytes < 1024) return '$fileSizeBytes B';
+    if (fileSizeBytes < 1024 * 1024) return '${(fileSizeBytes / 1024).toStringAsFixed(1)} KB';
+    return '${(fileSizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+}
+
+/// Item deteksi pakaian (Topi, Kerudung, Outer, Baju, Celana, Rok, Sepatu)
+class OutfitItemDetection {
+  final String item; // 'Topi', 'Outer', 'Baju', 'Celana', 'Sepatu', 'Kerudung'
+  final String colorName; // misal 'Hitam', 'Biru', 'Tosca'
+  final String hex;
+  final List<int> rgb;
+  final List<double> hsv;
+  final double confidence; // 0.0 - 1.0
+  final int pixelCount; // Jumlah piksel terpilih
+  final Uint8List cropImageBytes; // Foto Asli area item
+  final Uint8List maskObjectBytes; // Mask Objek (tint kuning)
+  final Uint8List selectedPixelsBytes; // Piksel Warna Terpilih (titik hijau sampling)
+  final Uint8List binaryMaskBytes; // Mask Piksel Warna (biner hitam-putih)
+
+  OutfitItemDetection({
+    required this.item,
+    required this.colorName,
+    required this.hex,
+    required this.rgb,
+    required this.hsv,
+    required this.confidence,
+    required this.pixelCount,
+    required this.cropImageBytes,
+    required this.maskObjectBytes,
+    required this.selectedPixelsBytes,
+    required this.binaryMaskBytes,
+  });
+}
+
+/// Mask biner per item pada tahapan image segmentation
+class OutfitSegmentMask {
+  final String label; // misal 'Topi', 'Outer', 'Baju', 'Celana', 'Sepatu'
+  final Uint8List maskBytes; // gambar biner hitam-putih
+
+  OutfitSegmentMask({required this.label, required this.maskBytes});
+}
+
+/// Hasil deteksi 17 Keypoints YOLO Pose
+class PoseDetectionResult {
+  final int visibleCount; // e.g. 17
+  final int totalCount; // 17
+  final bool isQualityOk; // true jika kepala & kaki terlihat
+  final List<KeypointItem> keypoints;
+  final Uint8List skeletonVisualBytes; // Gambar visualisasi stickman / pose
+
+  PoseDetectionResult({
+    required this.visibleCount,
+    this.totalCount = 17,
+    required this.isQualityOk,
+    required this.keypoints,
+    required this.skeletonVisualBytes,
+  });
+}
+
+/// Status per titik keypoint
+class KeypointItem {
+  final String name; // e.g. 'Hidung', 'Bahu Kiri', etc.
+  final double x;
+  final double y;
+  final double confidence;
+  final bool isVisible;
+
+  KeypointItem({
+    required this.name,
+    required this.x,
+    required this.y,
+    required this.confidence,
+    required this.isVisible,
+  });
+}
+
+/// Thumbnail per tahapan image processing
+class StepThumbnail {
+  final String label;
+  final String subtitle;
+  final Uint8List pngBytes;
+
+  StepThumbnail({
+    required this.label,
+    this.subtitle = '',
+    required this.pngBytes,
+  });
+}
+
+/// Referensi warna terdaftar dari color_reference.csv
+class ColorReference {
+  final String name;
+  final String hex;
+  final int red;
+  final int green;
+  final int blue;
+  final double hue;
+  final double saturation;
+  final double value;
+  final double l;
+  final double a;
+  final double b;
+
+  ColorReference({
+    required this.name,
+    required this.hex,
+    required this.red,
+    required this.green,
+    required this.blue,
+    required this.hue,
+    required this.saturation,
+    required this.value,
+    required this.l,
+    required this.a,
+    required this.b,
+  });
+
+  factory ColorReference.fromCsvLine(String line) {
+    final parts = line.split(',');
+    return ColorReference(
+      name: parts[0].trim(),
+      hex: parts[1].trim(),
+      red: int.parse(parts[2].trim()),
+      green: int.parse(parts[3].trim()),
+      blue: int.parse(parts[4].trim()),
+      hue: double.parse(parts[5].trim()),
+      saturation: double.parse(parts[6].trim()),
+      value: double.parse(parts[7].trim()),
+      l: double.parse(parts[8].trim()),
+      a: double.parse(parts[9].trim()),
+      b: double.parse(parts[10].trim()),
+    );
+  }
+}
+
+
+========================================
+FILE: lib/app/services/vision_service.dart
+========================================
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+import 'package:tflite_flutter/tflite_flutter.dart';
+import 'package:mobile/app/models/detection_result.dart';
+import 'package:mobile/app/services/colab_color_extractor.dart';
+import 'package:mobile/app/services/height_estimator_service.dart';
+
+const double kMaxDeltaE = 25.0;
+
+class VisionService {
+  static Map<String, List<dynamic>>? _cssColorLookup;
+  static Interpreter? _fashionInterpreter;
+  static Interpreter? _hijabInterpreter;
+  static Interpreter? _poseInterpreter;
+
+  static const List<String> _fashionClasses = [
+    'baju',
+    'outer',
+    'vest',
+    'celana',
+    'rok',
+    'dress',
+    'kerudung',
+    'topi',
+    'sepatu',
+  ];
+
+  static Future<void> ensureInitialized() async {
+    if (_cssColorLookup == null) {
+      try {
+        final jsonStr =
+            await rootBundle.loadString('assets/data/css_color_lookup.json');
+        final Map<String, dynamic> decoded = jsonDecode(jsonStr);
+        _cssColorLookup = {};
+        decoded.forEach((family, shades) {
+          _cssColorLookup![family] = (shades as List)
+              .map((s) => Map<String, dynamic>.from(s as Map))
+              .toList();
+        });
+      } catch (e) {
+        debugPrint('[VisionService] Warning css_color_lookup: $e');
+      }
+    }
+
+    _fashionInterpreter ??=
+        await Interpreter.fromAsset('assets/models/best.tflite');
+    _hijabInterpreter ??=
+        await Interpreter.fromAsset('assets/models/hijab_best.tflite');
+    _poseInterpreter ??=
+        await Interpreter.fromAsset('assets/models/yolo11n_pose.tflite');
+  }
+
+  static Future<DetectionResult> processImage({
+    required Uint8List imageBytes,
+    required String fileName,
+    required String source,
+    Rect? roiNormalized,
+    String gender = 'L',
+    int age = 21,
+  }) async {
+    await ensureInitialized();
+    final stopwatch = Stopwatch()..start();
+
+    final fInShape = _fashionInterpreter!.getInputTensor(0).shape;
+    final hInShape = _hijabInterpreter!.getInputTensor(0).shape;
+    final pInShape = _poseInterpreter!.getInputTensor(0).shape;
+
+    final prep = await compute(_prepareWorkImage, {
+      'imageBytes': imageBytes,
+      'roi': roiNormalized != null
+          ? [
+              roiNormalized.left,
+              roiNormalized.top,
+              roiNormalized.width,
+              roiNormalized.height
+            ]
+          : null,
+      'fInShape': fInShape,
+      'hInShape': hInShape,
+      'pInShape': pInShape,
+    });
+
+    final int W = prep['W'];
+    final int H = prep['H'];
+    final int fullW = prep['fullW'];
+    final int fullH = prep['fullH'];
+    final int origW = prep['origW'];
+    final int origH = prep['origH'];
+    final Uint8List workRgbBytes = prep['workRgbBytes'];
+
+    final fashionRaw = _runSegInference(
+      interpreter: _fashionInterpreter!,
+      prepPack: prep['fashionPack'],
+      numClasses: _fashionClasses.length,
+    );
+
+    final hijabRaw = _runSegInference(
+      interpreter: _hijabInterpreter!,
+      prepPack: prep['hijabPack'],
+      numClasses: 1,
+    );
+
+    // Pose selalu dijalankan pada GAMBAR UTUH (fullW x fullH) sesuai dataset training
+    final poseFullRaw = _runPoseInference(
+      interpreter: _poseInterpreter!,
+      prepPack: prep['poseFullPack'],
+      workW: fullW,
+      workH: fullH,
+    );
+
+    // Proyeksi keypoints gambar utuh ke koordinat workImg untuk visualisasi skeleton
+    final List<dynamic> cropOffset = prep['cropOffset'];
+    final double offX = (cropOffset[0] as num).toDouble();
+    final double offY = (cropOffset[1] as num).toDouble();
+    final double scaleWork = (cropOffset[2] as num).toDouble();
+
+    final List<List<double>> keypointsWork =
+        (poseFullRaw['keypoints17'] as List).map((kp) {
+      final double kx = ((kp[0] as num).toDouble() - offX) * scaleWork;
+      final double ky = ((kp[1] as num).toDouble() - offY) * scaleWork;
+      final double conf = (kp[2] as num).toDouble();
+      return [
+        kx.clamp(0.0, W - 1.0),
+        ky.clamp(0.0, H - 1.0),
+        conf,
+      ];
+    }).toList();
+
+    final Map<String, dynamic> finalData = await compute(_postProcessPipeline, {
+      'workRgbBytes': workRgbBytes,
+      'W': W,
+      'H': H,
+      'fPackMeta': {
+        'targetSize': prep['fashionPack']['targetSize'],
+        'scale': prep['fashionPack']['scale'],
+        'padX': prep['fashionPack']['padX'],
+        'padY': prep['fashionPack']['padY'],
+      },
+      'hPackMeta': {
+        'targetSize': prep['hijabPack']['targetSize'],
+        'scale': prep['hijabPack']['scale'],
+        'padX': prep['hijabPack']['padX'],
+        'padY': prep['hijabPack']['padY'],
+      },
+      'fashionRaw': fashionRaw,
+      'hijabRaw': hijabRaw,
+      'keypointsWork': keypointsWork,
+      'cssLookup': _cssColorLookup,
+    });
+
+    final List<double> personBoxFull =
+        List<double>.from(poseFullRaw['personBox']);
+    final List<List<double>> keypointsFull =
+        (poseFullRaw['keypoints17'] as List)
+            .map((e) => List<double>.from(e))
+            .toList();
+
+    // Auto-koreksi gender jika terdeteksi kerudung & gender masih default 'L'
+    final bool hasHijab = (finalData['detectedItems'] as List)
+        .any((it) => (it['item'] as String).toLowerCase() == 'kerudung');
+    final String effectiveGender =
+        (hasHijab && gender.toUpperCase() == 'L') ? 'P' : gender;
+
+    final double estimatedHeight = HeightEstimatorService.estimateHeightCm(
+      gender: effectiveGender,
+      age: age,
+      imageWidth: fullW,
+      imageHeight: fullH,
+      personBox: personBoxFull,
+      keypoints: keypointsFull,
+    );
+
+    final Uint8List annotatedFinalBytes = await compute(_renderFinalWithHeight, {
+      'annotatedBasePng': finalData['annotatedBasePng'],
+      'heightCm': estimatedHeight,
+    });
+
+    final processingSteps = (finalData['processingSteps'] as List)
+        .map((s) => StepThumbnail(
+              label: s['label'],
+              subtitle: s['subtitle'] ?? '',
+              pngBytes: s['bytes'],
+            ))
+        .toList();
+
+    final segmentationMasks = (finalData['segmentationMasks'] as List)
+        .map((m) => OutfitSegmentMask(
+              label: m['label'],
+              maskBytes: m['bytes'],
+            ))
+        .toList();
+
+    final detectedItems = (finalData['detectedItems'] as List)
+        .map((it) => OutfitItemDetection(
+              item: it['item'],
+              colorName: it['colorName'],
+              hex: it['hex'],
+              rgb: List<int>.from(it['rgb']),
+              hsv: List<double>.from(it['hsv']),
+              confidence: (it['confidence'] as num).toDouble(),
+              pixelCount: (it['pixelCount'] as num).toInt(),
+              cropImageBytes: it['cropBytes'],
+              maskObjectBytes: it['maskObjBytes'],
+              selectedPixelsBytes: it['selectedPixBytes'],
+              binaryMaskBytes: it['binaryMaskBytes'],
+            ))
+        .toList();
+
+    final keypointItems = (finalData['keypointItems'] as List)
+        .map((kp) => KeypointItem(
+              name: kp['name'],
+              x: (kp['x'] as num).toDouble(),
+              y: (kp['y'] as num).toDouble(),
+              confidence: (kp['confidence'] as num).toDouble(),
+              isVisible: kp['isVisible'] == true,
+            ))
+        .toList();
+
+    final poseResult = PoseDetectionResult(
+      visibleCount: finalData['visibleCount'] ?? 0,
+      totalCount: 17,
+      isQualityOk: finalData['isQualityOk'] == true,
+      keypoints: keypointItems,
+      skeletonVisualBytes: finalData['skeletonVisualBytes'],
+    );
+
+    final Uint8List emptyPng = Uint8List.fromList(
+      img.encodePng(img.Image(width: 16, height: 16)),
+    );
+
+    final primaryItem = detectedItems.isNotEmpty
+        ? detectedItems.firstWhere(
+            (it) =>
+                it.item.toLowerCase() == 'baju' ||
+                it.item.toLowerCase() == 'outer' ||
+                it.item.toLowerCase() == 'kerudung',
+            orElse: () => detectedItems.first,
+          )
+        : OutfitItemDetection(
+            item: 'Outfit',
+            colorName: 'Hitam',
+            hex: '#1A171A',
+            rgb: [26, 23, 26],
+            hsv: [0, 0, 10],
+            confidence: 0.5,
+            pixelCount: 0,
+            cropImageBytes: emptyPng,
+            maskObjectBytes: emptyPng,
+            selectedPixelsBytes: emptyPng,
+            binaryMaskBytes: emptyPng,
+          );
+
+    final primaryLab = ColabColorExtractor.rgbToLab(
+      primaryItem.rgb[0],
+      primaryItem.rgb[1],
+      primaryItem.rgb[2],
+    );
+
+    stopwatch.stop();
+    debugPrint(
+        '[VisionService] Selesai (${stopwatch.elapsedMilliseconds} ms) | gender=$effectiveGender age=$age -> ${estimatedHeight}cm | items=${detectedItems.map((e) => e.item).toList()}');
+
+    return DetectionResult(
+      name: primaryItem.colorName,
+      hex: primaryItem.hex,
+      rgb: primaryItem.rgb,
+      hsv: primaryItem.hsv,
+      lab: primaryLab,
+      deltaE: (finalData['primaryDeltaE'] as num?)?.toDouble() ?? 8.0,
+      processingSteps: processingSteps,
+      segmentationMasks: segmentationMasks,
+      detectedItems: detectedItems,
+      estimatedHeightCm: estimatedHeight,
+      poseResult: poseResult,
+      annotatedImageBytes: annotatedFinalBytes,
+      fileName: fileName,
+      fileSizeBytes: imageBytes.length,
+      width: origW,
+      height: origH,
+      source: source,
+      originalBytes: imageBytes,
+    );
+  }
+
+  static Map<String, dynamic> _buildLetterboxPack(
+      img.Image workImg, List<int> inShape) {
+    final bool isNchw = inShape[1] == 3;
+    final int targetH = isNchw ? inShape[2] : inShape[1];
+    final int targetW = isNchw ? inShape[3] : inShape[2];
+    final int targetSize = targetW;
+
+    final int W = workImg.width;
+    final int H = workImg.height;
+    final double scale = min(targetW / W, targetH / H);
+    final int newW = (W * scale).round();
+    final int newH = (H * scale).round();
+    final int padX = (targetW - newW) ~/ 2;
+    final int padY = (targetH - newH) ~/ 2;
+
+    final img.Image resized =
+        img.copyResize(workImg, width: newW, height: newH);
+    final img.Image canvas = img.Image(width: targetW, height: targetH);
+    img.fill(canvas, color: img.ColorRgb8(114, 114, 114));
+    img.compositeImage(canvas, resized, dstX: padX, dstY: padY);
+
+    final Float32List floatInput = Float32List(1 * 3 * targetH * targetW);
+    int idx = 0;
+    if (!isNchw) {
+      for (int y = 0; y < targetH; y++) {
+        for (int x = 0; x < targetW; x++) {
+          final p = canvas.getPixel(x, y);
+          floatInput[idx++] = p.r / 255.0;
+          floatInput[idx++] = p.g / 255.0;
+          floatInput[idx++] = p.b / 255.0;
+        }
+      }
+    } else {
+      final int plane = targetH * targetW;
+      for (int y = 0; y < targetH; y++) {
+        for (int x = 0; x < targetW; x++) {
+          final p = canvas.getPixel(x, y);
+          final int pos = y * targetW + x;
+          floatInput[pos] = p.r / 255.0;
+          floatInput[plane + pos] = p.g / 255.0;
+          floatInput[2 * plane + pos] = p.b / 255.0;
+        }
+      }
+    }
+
+    return {
+      'tensorBytes': floatInput.buffer.asUint8List(),
+      'inShape': inShape,
+      'targetSize': targetSize,
+      'scale': scale,
+      'padX': padX,
+      'padY': padY,
+    };
+  }
+
+  static Map<String, dynamic> _prepareWorkImage(Map<String, dynamic> args) {
+    final Uint8List bytes = args['imageBytes'];
+    final List<dynamic>? roi = args['roi'];
+    final List<int> fInShape = List<int>.from(args['fInShape']);
+    final List<int> hInShape = List<int>.from(args['hInShape']);
+    final List<int> pInShape = List<int>.from(args['pInShape']);
+
+    img.Image? decoded = img.decodeImage(bytes);
+    if (decoded == null) throw Exception('Foto tidak dapat dibaca.');
+    decoded = img.bakeOrientation(decoded);
+
+    final int origW = decoded.width;
+    final int origH = decoded.height;
+
+    const int maxSide = 640;
+    img.Image fullImg = decoded;
+    if (fullImg.width > maxSide || fullImg.height > maxSide) {
+      fullImg = fullImg.width >= fullImg.height
+          ? img.copyResize(fullImg, width: maxSide)
+          : img.copyResize(fullImg, height: maxSide);
+    }
+    final int fullW = fullImg.width;
+    final int fullH = fullImg.height;
+
+    img.Image workImg = decoded;
+    int rx = 0, ry = 0;
+    if (roi != null) {
+      rx = (roi[0] * origW).clamp(0, origW - 1).toInt();
+      ry = (roi[1] * origH).clamp(0, origH - 1).toInt();
+      final rw = (roi[2] * origW).clamp(10, origW - rx).toInt();
+      final rh = (roi[3] * origH).clamp(10, origH - ry).toInt();
+      workImg = img.copyCrop(decoded, x: rx, y: ry, width: rw, height: rh);
+    }
+
+    final int preResizeW = workImg.width;
+    if (workImg.width > maxSide || workImg.height > maxSide) {
+      workImg = workImg.width >= workImg.height
+          ? img.copyResize(workImg, width: maxSide)
+          : img.copyResize(workImg, height: maxSide);
+    }
+
+    final int W = workImg.width;
+    final int H = workImg.height;
+
+    final double origToFull = fullW / origW;
+    final double fullCropX = rx * origToFull;
+    final double fullCropY = ry * origToFull;
+    final double cropToWork = W / preResizeW;
+    final double fullToWorkScale = cropToWork / origToFull;
+
+    return {
+      'W': W,
+      'H': H,
+      'fullW': fullW,
+      'fullH': fullH,
+      'origW': origW,
+      'origH': origH,
+      'cropOffset': [fullCropX, fullCropY, fullToWorkScale],
+      'workRgbBytes': Uint8List.fromList(img.encodePng(workImg)),
+      'fashionPack': _buildLetterboxPack(workImg, fInShape),
+      'hijabPack': _buildLetterboxPack(workImg, hInShape),
+      'poseFullPack': _buildLetterboxPack(fullImg, pInShape),
+    };
+  }
+
+  static Map<String, dynamic> _runSegInference({
+    required Interpreter interpreter,
+    required Map<String, dynamic> prepPack,
+    required int numClasses,
+  }) {
+    final List<int> inShape = List<int>.from(prepPack['inShape']);
+    final Float32List inputFloat =
+        (prepPack['tensorBytes'] as Uint8List).buffer.asFloat32List();
+    final inputTensor = inputFloat.reshape(inShape);
+
+    final out0Shape = interpreter.getOutputTensor(0).shape;
+    final out1Shape = interpreter.getOutputTensor(1).shape;
+
+    final out0 = List.generate(
+      out0Shape[0],
+      (_) => List.generate(
+        out0Shape[1],
+        (_) => List<double>.filled(out0Shape[2], 0.0),
+      ),
+    );
+    final out1 = List.generate(
+      out1Shape[0],
+      (_) => List.generate(
+        out1Shape[1],
+        (_) => List.generate(
+          out1Shape[2],
+          (_) => List<double>.filled(out1Shape[3], 0.0),
+        ),
+      ),
+    );
+
+    interpreter.runForMultipleInputs([inputTensor], {0: out0, 1: out1});
+
+    final bool out0Transposed = out0Shape[1] > out0Shape[2];
+    final int numAnchors = out0Transposed ? out0Shape[1] : out0Shape[2];
+    final List<dynamic> rawDetections = [];
+
+    double getOut0(int ch, int anchor) =>
+        out0Transposed ? out0[0][anchor][ch] : out0[0][ch][anchor];
+
+    for (int a = 0; a < numAnchors; a++) {
+      double maxScore = 0.0;
+      int bestClass = 0;
+      for (int c = 0; c < numClasses; c++) {
+        final double s = getOut0(4 + c, a);
+        if (s > maxScore) {
+          maxScore = s;
+          bestClass = c;
+        }
+      }
+      if (maxScore < 0.16) continue;
+
+      final double cx = getOut0(0, a);
+      final double cy = getOut0(1, a);
+      final double bw = getOut0(2, a);
+      final double bh = getOut0(3, a);
+
+      final List<double> maskCoeffs = List<double>.generate(
+        32,
+        (m) => getOut0(4 + numClasses + m, a),
+      );
+
+      rawDetections.add({
+        'classId': bestClass,
+        'conf': maxScore,
+        'box': [cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2],
+        'coeffs': maskCoeffs,
+      });
+    }
+
+    rawDetections
+        .sort((a, b) => (b['conf'] as double).compareTo(a['conf'] as double));
+    final List<dynamic> kept = [];
+    for (final cand in rawDetections) {
+      bool suppress = false;
+      for (final k in kept) {
+        if (cand['classId'] == k['classId'] &&
+            _boxIoU(cand['box'], k['box']) > 0.45) {
+          suppress = true;
+          break;
+        }
+      }
+      if (!suppress) kept.add(cand);
+    }
+
+    final bool channelLast = out1Shape[3] == 32;
+    final int protoSize = channelLast ? out1Shape[1] : out1Shape[2];
+
+    return {
+      'detections': kept,
+      'protos': out1[0],
+      'protosChannelLast': channelLast,
+      'protoSize': protoSize,
+    };
+  }
+
+  static Map<String, dynamic> _runPoseInference({
+    required Interpreter interpreter,
+    required Map<String, dynamic> prepPack,
+    required int workW,
+    required int workH,
+  }) {
+    final List<int> inShape = List<int>.from(prepPack['inShape']);
+    final double targetSize = (prepPack['targetSize'] as num).toDouble();
+    final double scale = (prepPack['scale'] as num).toDouble();
+    final int padX = prepPack['padX'];
+    final int padY = prepPack['padY'];
+
+    final Float32List inputFloat =
+        (prepPack['tensorBytes'] as Uint8List).buffer.asFloat32List();
+    final inputTensor = inputFloat.reshape(inShape);
+
+    final outShape = interpreter.getOutputTensor(0).shape;
+    final out0 = List.generate(
+      outShape[0],
+      (_) => List.generate(
+        outShape[1],
+        (_) => List<double>.filled(outShape[2], 0.0),
+      ),
+    );
+
+    interpreter.run(inputTensor, out0);
+
+    final bool outTransposed = outShape[1] > outShape[2];
+    final int numAnchors = outTransposed ? outShape[1] : outShape[2];
+    double getOut0(int ch, int anchor) =>
+        outTransposed ? out0[0][anchor][ch] : out0[0][ch][anchor];
+
+    double bestArea = -1.0;
+    int bestAnchor = -1;
+
+    for (int a = 0; a < numAnchors; a++) {
+      final double conf = getOut0(4, a);
+      if (conf < 0.25) continue;
+      final double bw = getOut0(2, a);
+      final double bh = getOut0(3, a);
+      final double area = bw * bh;
+      if (area > bestArea) {
+        bestArea = area;
+        bestAnchor = a;
+      }
+    }
+
+    List<double> personBox = [
+      workW * 0.2,
+      workH * 0.08,
+      workW * 0.8,
+      workH * 0.94
+    ];
+    final List<List<double>> keypoints17 = [];
+
+    if (bestAnchor != -1) {
+      final double cx = getOut0(0, bestAnchor);
+      final double cy = getOut0(1, bestAnchor);
+      final double bw = getOut0(2, bestAnchor);
+      final double bh = getOut0(3, bestAnchor);
+
+      final double normFactor = (cx <= 1.5 && bw <= 1.5) ? targetSize : 1.0;
+      final double x1 =
+          (((cx - bw / 2) * normFactor - padX) / scale).clamp(0.0, workW - 1.0);
+      final double y1 =
+          (((cy - bh / 2) * normFactor - padY) / scale).clamp(0.0, workH - 1.0);
+      final double x2 = (((cx + bw / 2) * normFactor - padX) / scale)
+          .clamp(1.0, workW.toDouble());
+      final double y2 = (((cy + bh / 2) * normFactor - padY) / scale)
+          .clamp(1.0, workH.toDouble());
+      personBox = [x1, y1, x2, y2];
+
+      for (int k = 0; k < 17; k++) {
+        final double rawKx = getOut0(5 + k * 3, bestAnchor) * normFactor;
+        final double rawKy = getOut0(5 + k * 3 + 1, bestAnchor) * normFactor;
+        final double kConf = getOut0(5 + k * 3 + 2, bestAnchor);
+
+        final double kx = ((rawKx - padX) / scale).clamp(0.0, workW - 1.0);
+        final double ky = ((rawKy - padY) / scale).clamp(0.0, workH - 1.0);
+        keypoints17.add([kx, ky, kConf]);
+      }
+    } else {
+      for (int k = 0; k < 17; k++) {
+        keypoints17.add([0.0, 0.0, 0.0]);
+      }
+    }
+
+    return {
+      'personBox': personBox,
+      'keypoints17': keypoints17,
+    };
+  }
+
+  static List<bool> _erodeMask(List<bool> mask, int W, int H, int iterations) {
+    List<bool> curr = List<bool>.from(mask);
+    for (int it = 0; it < iterations; it++) {
+      final next = List<bool>.filled(W * H, false);
+      for (int y = 1; y < H - 1; y++) {
+        for (int x = 1; x < W - 1; x++) {
+          final int idx = y * W + x;
+          if (curr[idx] &&
+              curr[idx - 1] &&
+              curr[idx + 1] &&
+              curr[idx - W] &&
+              curr[idx + W]) {
+            next[idx] = true;
+          }
+        }
+      }
+      if (next.where((v) => v).length < 25) break;
+      curr = next;
+    }
+    return curr;
+  }
+
+  static bool _isLikelySkin(int r, int g, int b) {
+    final double y = 0.299 * r + 0.587 * g + 0.114 * b;
+    final double cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+    final double cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+    return y > 65 &&
+        cr >= 133 &&
+        cr <= 173 &&
+        cb >= 77 &&
+        cb <= 127 &&
+        r > g &&
+        g > b &&
+        (r - g) >= 10;
+  }
+
+  static Map<String, dynamic> _postProcessPipeline(Map<String, dynamic> args) {
+    final img.Image originalBgr = img.decodePng(args['workRgbBytes'])!;
+    final int W = args['W'];
+    final int H = args['H'];
+    final Map<String, dynamic> fMeta = args['fPackMeta'];
+    final Map<String, dynamic> hMeta = args['hPackMeta'];
+    final Map<String, dynamic> fashionRaw = args['fashionRaw'];
+    final Map<String, dynamic> hijabRaw = args['hijabRaw'];
+    final Map<String, dynamic>? cssLookup = args['cssLookup'];
+
+    Map<String, dynamic> makeThumb(String label, String subtitle, img.Image im) {
+      final t = img.copyResize(im, width: 140);
+      return {
+        'label': label,
+        'subtitle': subtitle,
+        'bytes': Uint8List.fromList(img.encodePng(t)),
+      };
+    }
+
+    final stageResize = img.Image.from(originalBgr);
+    final stageDenoise = _applyMedianFilter(stageResize);
+    final stageFilter =
+        img.gaussianBlur(img.Image.from(stageDenoise), radius: 1);
+    final stageSharpen = _applySharpening(stageFilter);
+
+    final processingSteps = [
+      makeThumb('1. Asli', '(Original)', originalBgr),
+      makeThumb('2. Resize', '(Ubah Ukuran)', stageResize),
+      makeThumb('3. Denoise', '(Reduksi Noise)', stageDenoise),
+      makeThumb('4. Filtering', '(Penyaringan)', stageFilter),
+      makeThumb('5. Sharpen', '(Penajaman)', stageSharpen),
+    ];
+
+    List<bool> decodeInstanceMask(
+      Map<String, dynamic> det,
+      List protos,
+      bool channelLast,
+      int protoSize,
+      Map<String, dynamic> packMeta, {
+      double maskThreshold = 0.52,
+    }) {
+      final double targetSize = (packMeta['targetSize'] as num).toDouble();
+      final double scale = (packMeta['scale'] as num).toDouble();
+      final int padX = packMeta['padX'];
+      final int padY = packMeta['padY'];
+      final double stride = targetSize / protoSize;
+
+      final List<double> coeffs = List<double>.from(det['coeffs']);
+      final List<double> box = List<double>.from(det['box']);
+      final double norm = (box[2] <= 1.5 && box[3] <= 1.5) ? targetSize : 1.0;
+
+      final int mx1 = ((box[0] * norm) / stride).floor().clamp(0, protoSize - 1);
+      final int my1 = ((box[1] * norm) / stride).floor().clamp(0, protoSize - 1);
+      final int mx2 = ((box[2] * norm) / stride).ceil().clamp(0, protoSize - 1);
+      final int my2 = ((box[3] * norm) / stride).ceil().clamp(0, protoSize - 1);
+
+      final maskProto = List<double>.filled(protoSize * protoSize, 0.0);
+      for (int my = my1; my <= my2; my++) {
+        for (int mx = mx1; mx <= mx2; mx++) {
+          double sum = 0.0;
+          for (int c = 0; c < 32; c++) {
+            final double pVal = channelLast
+                ? (protos[my][mx][c] as num).toDouble()
+                : (protos[c][my][mx] as num).toDouble();
+            sum += coeffs[c] * pVal;
+          }
+          maskProto[my * protoSize + mx] = 1.0 / (1.0 + exp(-sum));
+        }
+      }
+
+      final fullMask = List<bool>.filled(W * H, false);
+      for (int y = 0; y < H; y++) {
+        final double yIn = y * scale + padY;
+        final int my = (yIn / stride).round().clamp(0, protoSize - 1);
+        for (int x = 0; x < W; x++) {
+          final double xIn = x * scale + padX;
+          final int mx = (xIn / stride).round().clamp(0, protoSize - 1);
+          if (maskProto[my * protoSize + mx] > maskThreshold) {
+            fullMask[y * W + x] = true;
+          }
+        }
+      }
+      return fullMask;
+    }
+
+    // Ambang confidence ketat agar Outer tidak salah memicu pada baju/kaus polos
+    const Map<String, double> classConf = {
+      'baju': 0.16,
+      'outer': 0.65,
+      'vest': 0.40,
+      'celana': 0.18,
+      'rok': 0.18,
+      'dress': 0.25,
+      'sepatu': 0.20,
+      'topi': 0.22,
+    };
+
+    final Map<String, Map<String, dynamic>> groupedItems = {};
+    final int minArea = max(35, (0.0007 * W * H).toInt());
+
+    for (final det in (fashionRaw['detections'] as List)) {
+      final int cid = det['classId'];
+      if (cid < 0 || cid >= _fashionClasses.length) continue;
+      final String itemName = _fashionClasses[cid];
+      if (itemName == 'kerudung') continue;
+      final double conf = det['conf'];
+      if (conf < (classConf[itemName] ?? 0.20)) continue;
+
+      List<bool> mask = decodeInstanceMask(
+        det,
+        fashionRaw['protos'],
+        fashionRaw['protosChannelLast'],
+        fashionRaw['protoSize'],
+        fMeta,
+        maskThreshold: itemName == 'sepatu' ? 0.65 : 0.52,
+      );
+
+      // Erosi morfologi 3 iterasi pada sepatu agar tepi background/lantai terbuang
+      if (itemName == 'sepatu') {
+        mask = _erodeMask(mask, W, H, 3);
+      }
+
+      final int area = mask.where((v) => v).length;
+      if (area < minArea) continue;
+
+      if (!groupedItems.containsKey(itemName)) {
+        groupedItems[itemName] = {
+          'item': itemName,
+          'mask': mask,
+          'confidence': conf,
+        };
+      } else {
+        final existingMask = groupedItems[itemName]!['mask'] as List<bool>;
+        for (int i = 0; i < W * H; i++) {
+          existingMask[i] = existingMask[i] || mask[i];
+        }
+        groupedItems[itemName]!['confidence'] =
+            max(groupedItems[itemName]!['confidence'] as double, conf);
+      }
+    }
+
+    int? upperY1, upperY2;
+    for (final k in ['baju', 'outer', 'vest', 'dress']) {
+      if (groupedItems.containsKey(k)) {
+        final bb = _computeMaskBbox(groupedItems[k]!['mask'], W, H);
+        if (bb != null) {
+          upperY1 = upperY1 == null ? bb[1] : min(upperY1, bb[1]);
+          upperY2 = upperY2 == null ? bb[3] : max(upperY2, bb[3]);
+        }
+      }
+    }
+
+    final hijabMaskFull = List<bool>.filled(W * H, false);
+    double hijabBestConf = 0.0;
+
+    for (final hDet in (hijabRaw['detections'] as List)) {
+      final double hConf = hDet['conf'];
+      if (hConf < 0.22) continue;
+      final hMask = decodeInstanceMask(
+        hDet,
+        hijabRaw['protos'],
+        hijabRaw['protosChannelLast'],
+        hijabRaw['protoSize'],
+        hMeta,
+        maskThreshold: 0.52,
+      );
+      final int areaH = hMask.where((v) => v).length;
+      if (areaH < max(60, (0.0005 * W * H).toInt())) continue;
+
+      bool validHijab = true;
+      if (groupedItems.containsKey('topi') &&
+          upperY1 != null &&
+          upperY2 != null) {
+        final int upperH = max(1, upperY2 - upperY1);
+        final int strictBottom = upperY1 + max(22, (0.22 * upperH).toInt());
+        int drapePixels = 0;
+        for (int y = strictBottom; y < H; y++) {
+          for (int x = 0; x < W; x++) {
+            if (hMask[y * W + x]) drapePixels++;
+          }
+        }
+        if (drapePixels < max(80, (0.04 * areaH).toInt())) {
+          validHijab = false;
+        }
+      }
+
+      if (validHijab) {
+        for (int i = 0; i < W * H; i++) {
+          hijabMaskFull[i] = hijabMaskFull[i] || hMask[i];
+        }
+        hijabBestConf = max(hijabBestConf, hConf);
+      }
+    }
+
+    if (hijabBestConf > 0.0) {
+      for (final up in ['baju', 'outer', 'vest']) {
+        if (groupedItems.containsKey(up)) {
+          final m = groupedItems[up]!['mask'] as List<bool>;
+          for (int i = 0; i < W * H; i++) {
+            if (hijabMaskFull[i]) m[i] = false;
+          }
+        }
+      }
+      groupedItems.remove('topi');
+      groupedItems['kerudung'] = {
+        'item': 'kerudung',
+        'mask': hijabMaskFull,
+        'confidence': hijabBestConf,
+      };
+    }
+
+    final List<List<double>> kps17 = (args['keypointsWork'] as List)
+        .map((e) => List<double>.from(e))
+        .toList();
+
+    if (groupedItems.containsKey('rok') && !groupedItems.containsKey('celana')) {
+      final rokRec = groupedItems['rok']!;
+      final List<bool> rokMask = rokRec['mask'];
+      final bool hasTwoLegs =
+          _detectTwoLegGap(rokMask, W, H) || _detectTwoLegPose(rokMask, W, H, kps17);
+      if (hasTwoLegs) {
+        groupedItems.remove('rok');
+        groupedItems['celana'] = {
+          'item': 'celana',
+          'mask': rokMask,
+          'confidence': rokRec['confidence'],
+        };
+      }
+    }
+
+    double maskIoU(List<bool> m1, List<bool> m2) {
+      int inter = 0, union = 0;
+      for (int i = 0; i < m1.length; i++) {
+        if (m1[i] && m2[i]) inter++;
+        if (m1[i] || m2[i]) union++;
+      }
+      return union == 0 ? 0.0 : inter / union;
+    }
+
+    // Hapus Outer palsu jika bertumpuk dengan Baju pada area yang sama
+    if (groupedItems.containsKey('baju') && groupedItems.containsKey('outer')) {
+      final bRec = groupedItems['baju']!;
+      final oRec = groupedItems['outer']!;
+      if (maskIoU(bRec['mask'], oRec['mask']) > 0.45) {
+        if ((oRec['confidence'] as double) > 0.78 &&
+            (oRec['confidence'] as double) > (bRec['confidence'] as double) + 0.25) {
+          groupedItems.remove('baju');
+        } else {
+          groupedItems.remove('outer');
+        }
+      }
+    }
+
+    // Hapus Dress palsu jika sudah ada Baju/Outer atau Celana/Rok
+    if (groupedItems.containsKey('dress')) {
+      final dMask = groupedItems['dress']!['mask'] as List<bool>;
+      final dConf = groupedItems['dress']!['confidence'] as double;
+      bool hasTop =
+          groupedItems.containsKey('baju') || groupedItems.containsKey('outer');
+      bool hasBottom =
+          groupedItems.containsKey('celana') || groupedItems.containsKey('rok');
+      if (hasTop && hasBottom) {
+        groupedItems.remove('dress');
+      } else {
+        for (final other in ['baju', 'outer', 'celana', 'rok']) {
+          if (groupedItems.containsKey(other)) {
+            final oMask = groupedItems[other]!['mask'] as List<bool>;
+            final oConf = groupedItems[other]!['confidence'] as double;
+            if (maskIoU(dMask, oMask) > 0.40 && oConf >= dConf - 0.10) {
+              groupedItems.remove('dress');
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    final annotatedBase = img.Image.from(originalBgr);
+    final List<dynamic> segmentationMasks = [];
+    final List<dynamic> detectedItems = [];
+    double primaryDeltaE = 8.0;
+
+    final Map<String, img.ColorRgb8> boxColors = {
+      'kerudung': img.ColorRgb8(220, 40, 210),
+      'baju': img.ColorRgb8(255, 145, 35),
+      'outer': img.ColorRgb8(0, 190, 255),
+      'vest': img.ColorRgb8(255, 190, 30),
+      'celana': img.ColorRgb8(40, 210, 70),
+      'rok': img.ColorRgb8(40, 210, 70),
+      'dress': img.ColorRgb8(180, 90, 230),
+      'topi': img.ColorRgb8(0, 220, 220),
+      'sepatu': img.ColorRgb8(230, 80, 230),
+    };
+
+    final sortedKeys = groupedItems.keys.toList()
+      ..sort((a, b) => a == 'kerudung' ? -1 : 1);
+
+    for (final key in sortedKeys) {
+      final rec = groupedItems[key]!;
+      final List<bool> mask = rec['mask'];
+      final bbox = _computeMaskBbox(mask, W, H);
+      if (bbox == null) continue;
+
+      final int x1 = bbox[0], y1 = bbox[1], x2 = bbox[2], y2 = bbox[3];
+      final int cropW = max(8, x2 - x1 + 1);
+      final int cropH = max(8, y2 - y1 + 1);
+
+      final cropImg =
+          img.copyCrop(originalBgr, x: x1, y: y1, width: cropW, height: cropH);
+      final maskObjImg = img.Image(width: cropW, height: cropH);
+      final selectedPixImg = img.Image(width: cropW, height: cropH);
+      final binaryMaskImg = img.Image(width: cropW, height: cropH);
+      img.fill(maskObjImg, color: img.ColorRgb8(28, 28, 28));
+      img.fill(selectedPixImg, color: img.ColorRgb8(28, 28, 28));
+      img.fill(binaryMaskImg, color: img.ColorRgb8(0, 0, 0));
+
+      final List<List<int>> maskRgbPixels = [];
+      final List<List<int>> maskCoords = [];
+      final List<List<int>> fallbackRgbPixels = [];
+      final List<List<int>> fallbackCoords = [];
+
+      for (int cy = 0; cy < cropH; cy++) {
+        for (int cx = 0; cx < cropW; cx++) {
+          final int gx = x1 + cx;
+          final int gy = y1 + cy;
+          if (mask[gy * W + gx]) {
+            final p = cropImg.getPixel(cx, cy);
+            final r = p.r.toInt(), g = p.g.toInt(), b = p.b.toInt();
+
+            fallbackRgbPixels.add([r, g, b]);
+            fallbackCoords.add([cx, cy]);
+
+            // Khusus sepatu: buang piksel kulit kaki & 20% area atas (pergelangan kaki/kaos kaki)
+            bool skipPixel = false;
+            if (key == 'sepatu') {
+              if (cy < (cropH * 0.20) || _isLikelySkin(r, g, b)) {
+                skipPixel = true;
+              }
+            }
+
+            if (!skipPixel) {
+              maskRgbPixels.add([r, g, b]);
+              maskCoords.add([cx, cy]);
+              maskObjImg.setPixelRgb(
+                cx,
+                cy,
+                (r * 0.55 + 230 * 0.45).toInt(),
+                (g * 0.55 + 200 * 0.45).toInt(),
+                (b * 0.55 + 20 * 0.45).toInt(),
+              );
+              selectedPixImg.setPixelRgb(
+                  cx, cy, (r * 0.5).toInt(), (g * 0.5).toInt(), (b * 0.5).toInt());
+              binaryMaskImg.setPixelRgb(cx, cy, 255, 255, 255);
+            } else {
+              mask[gy * W + gx] = false;
+            }
+          }
+        }
+      }
+
+      final activePixels =
+          maskRgbPixels.length >= 15 ? maskRgbPixels : fallbackRgbPixels;
+      final activeCoords =
+          maskRgbPixels.length >= 15 ? maskCoords : fallbackCoords;
+
+      if (activePixels.length < 15) continue;
+
+      final colorData = _extractDominantColorKMeans(
+        activePixels,
+        activeCoords,
+        selectedPixImg,
+        cssLookup,
+      );
+
+      if (key == 'baju' || key == 'outer' || key == 'kerudung') {
+        primaryDeltaE = colorData['deltaE'] ?? 8.0;
+      }
+
+      final col = boxColors[key] ?? img.ColorRgb8(40, 210, 70);
+      _drawMaskContourAndBox(
+        canvas: annotatedBase,
+        mask: mask,
+        W: W,
+        H: H,
+        bbox: bbox,
+        color: col,
+        labelText:
+            '${_capitalize(key)}: ${colorData['display_name']} (${(rec['confidence'] as double).toStringAsFixed(2)})',
+      );
+
+      final thumbSeg = img.copyResize(binaryMaskImg, width: 120, height: 120);
+      segmentationMasks.add({
+        'label': _capitalize(key),
+        'bytes': Uint8List.fromList(img.encodePng(thumbSeg)),
+      });
+
+      detectedItems.add({
+        'item': _capitalize(key),
+        'colorName': colorData['display_name'],
+        'hex': colorData['hex'],
+        'rgb': colorData['rgb'],
+        'hsv': colorData['hsv'],
+        'confidence': rec['confidence'],
+        'pixelCount': activePixels.length,
+        'cropBytes': Uint8List.fromList(
+            img.encodePng(img.copyResize(cropImg, width: 130))),
+        'maskObjBytes': Uint8List.fromList(
+            img.encodePng(img.copyResize(maskObjImg, width: 130))),
+        'selectedPixBytes': Uint8List.fromList(
+            img.encodePng(img.copyResize(selectedPixImg, width: 130))),
+        'binaryMaskBytes': Uint8List.fromList(
+            img.encodePng(img.copyResize(binaryMaskImg, width: 130))),
+      });
+    }
+
+    final skeletonImg = _drawPoseOverlayOnImage(originalBgr, kps17);
+
+    int visibleCount = 0;
+    final List<dynamic> keypointItems = [];
+    const kpLabelsIndo = [
+      'Hidung', 'Mata Kiri', 'Mata Kanan', 'Telinga Kiri', 'Telinga Kanan',
+      'Bahu Kiri', 'Bahu Kanan', 'Siku Kiri', 'Siku Kanan',
+      'Pergelangan Kiri', 'Pergelangan Kanan', 'Pinggul Kiri', 'Pinggul Kanan',
+      'Lutut Kiri', 'Lutut Kanan', 'Pergelangan Kaki Kiri', 'Pergelangan Kaki Kanan',
+    ];
+
+    for (int k = 0; k < 17; k++) {
+      final bool isVis = kps17[k][2] >= 0.20 && kps17[k][1] > 0;
+      if (isVis) visibleCount++;
+      keypointItems.add({
+        'name': kpLabelsIndo[k],
+        'x': kps17[k][0],
+        'y': kps17[k][1],
+        'confidence': kps17[k][2],
+        'isVisible': isVis,
+      });
+    }
+
+    final bool headOk = keypointItems[0]['isVisible'] ||
+        keypointItems[1]['isVisible'] ||
+        keypointItems[2]['isVisible'];
+    final int kneesOk = (keypointItems[13]['isVisible'] ? 1 : 0) +
+        (keypointItems[14]['isVisible'] ? 1 : 0);
+    final int anklesOk = (keypointItems[15]['isVisible'] ? 1 : 0) +
+        (keypointItems[16]['isVisible'] ? 1 : 0);
+    final bool qualityOk =
+        headOk && kneesOk >= 1 && anklesOk >= 1 && visibleCount >= 8;
+
+    return {
+      'processingSteps': processingSteps,
+      'segmentationMasks': segmentationMasks,
+      'detectedItems': detectedItems,
+      'primaryDeltaE': primaryDeltaE,
+      'visibleCount': visibleCount,
+      'isQualityOk': qualityOk,
+      'keypointItems': keypointItems,
+      'skeletonVisualBytes': Uint8List.fromList(img.encodePng(skeletonImg)),
+      'annotatedBasePng': Uint8List.fromList(img.encodePng(annotatedBase)),
+    };
+  }
+
+  static Uint8List _renderFinalWithHeight(Map<String, dynamic> args) {
+    final img.Image canvas = img.decodePng(args['annotatedBasePng'])!;
+    final double heightCm = args['heightCm'];
+
+    const int boxW = 148;
+    const int boxH = 44;
+    final int x1 = max(8, canvas.width - boxW - 10);
+    const int y1 = 10;
+    final int x2 = min(canvas.width - 1, x1 + boxW);
+    const int y2 = y1 + boxH;
+
+    for (int y = y1; y <= y2; y++) {
+      for (int x = x1; x <= x2; x++) {
+        final p = canvas.getPixel(x, y);
+        canvas.setPixelRgb(
+          x,
+          y,
+          (p.r * 0.28 + 45 * 0.72).toInt(),
+          (p.g * 0.28 + 45 * 0.72).toInt(),
+          (p.b * 0.28 + 45 * 0.72).toInt(),
+        );
+      }
+    }
+    img.drawRect(canvas,
+        x1: x1,
+        y1: y1,
+        x2: x2,
+        y2: y2,
+        color: img.ColorRgb8(160, 145, 130));
+    img.drawString(canvas, 'Estimasi tinggi',
+        font: img.arial14,
+        x: x1 + 8,
+        y: y1 + 5,
+        color: img.ColorRgb8(230, 230, 230));
+    img.drawString(canvas, '${heightCm.toStringAsFixed(1)} cm',
+        font: img.arial24,
+        x: x1 + 8,
+        y: y1 + 20,
+        color: img.ColorRgb8(255, 255, 255));
+
+    return Uint8List.fromList(img.encodePng(canvas));
+  }
+
+  static bool _detectTwoLegGap(List<bool> mask, int W, int H) {
+    final bbox = _computeMaskBbox(mask, W, H);
+    if (bbox == null) return false;
+    final int xMin = bbox[0], yMin = bbox[1], xMax = bbox[2], yMax = bbox[3];
+    final int boxW = max(1, xMax - xMin + 1);
+    final int boxH = max(1, yMax - yMin + 1);
+    final int center = boxW ~/ 2;
+    final int yStart = yMin + (0.48 * boxH).toInt();
+    final int yStop = yMin + (0.98 * boxH).toInt();
+    final int step = max(1, (0.008 * boxH).toInt());
+
+    int checked = 0;
+    int twoLegRows = 0;
+    for (int y = yStart; y < yStop; y += step) {
+      checked++;
+      bool hasLeft = false;
+      bool hasRight = false;
+      int leftEnd = -1;
+      int rightStart = boxW + 1;
+      for (int dx = 0; dx < center; dx++) {
+        if (mask[y * W + (xMin + dx)]) {
+          hasLeft = true;
+          leftEnd = dx;
+        }
+      }
+      for (int dx = center; dx < boxW; dx++) {
+        if (mask[y * W + (xMin + dx)]) {
+          if (!hasRight) rightStart = dx;
+          hasRight = true;
+        }
+      }
+      if (hasLeft && hasRight && (rightStart - leftEnd) >= max(2, (0.015 * boxW).toInt())) {
+        twoLegRows++;
+      }
+    }
+    return twoLegRows >= 3 && (twoLegRows / max(1, checked)) >= 0.08;
+  }
+
+  static bool _detectTwoLegPose(
+      List<bool> mask, int W, int H, List<List<double>> kps) {
+    if (kps.length < 17) return false;
+    if (kps[13][2] < 0.20 ||
+        kps[14][2] < 0.20 ||
+        kps[15][2] < 0.20 ||
+        kps[16][2] < 0.20) {
+      return false;
+    }
+    int positive = 0;
+    for (final t in [0.25, 0.50, 0.75]) {
+      final lx = kps[13][0] * (1 - t) + kps[15][0] * t;
+      final ly = kps[13][1] * (1 - t) + kps[15][1] * t;
+      final rx = kps[14][0] * (1 - t) + kps[16][0] * t;
+      final ry = kps[14][1] * (1 - t) + kps[16][1] * t;
+      if ((lx - rx).abs() < 8) continue;
+      final mx = ((lx + rx) / 2).round().clamp(0, W - 1);
+      final my = ((ly + ry) / 2).round().clamp(0, H - 1);
+      final lCovered = mask[ly.round().clamp(0, H - 1) * W + lx.round().clamp(0, W - 1)];
+      final rCovered = mask[ry.round().clamp(0, H - 1) * W + rx.round().clamp(0, W - 1)];
+      final midEmpty = !mask[my * W + mx];
+      if (lCovered && rCovered && midEmpty) positive++;
+    }
+    return positive >= 2;
+  }
+
+  static double _boxIoU(List<dynamic> a, List<dynamic> b) {
+    final double x1 = max(a[0], b[0]);
+    final double y1 = max(a[1], b[1]);
+    final double x2 = min(a[2], b[2]);
+    final double y2 = min(a[3], b[3]);
+    final double inter = max(0.0, x2 - x1) * max(0.0, y2 - y1);
+    final double areaA = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1]);
+    final double areaB = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1]);
+    return inter / max(1e-6, areaA + areaB - inter);
+  }
+
+  static List<int>? _computeMaskBbox(List<bool> mask, int W, int H) {
+    int minX = W, minY = H, maxX = -1, maxY = -1;
+    for (int y = 0; y < H; y++) {
+      for (int x = 0; x < W; x++) {
+        if (mask[y * W + x]) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    return maxX >= minX ? [minX, minY, maxX, maxY] : null;
+  }
+
+  static void _drawMaskContourAndBox({
+    required img.Image canvas,
+    required List<bool> mask,
+    required int W,
+    required int H,
+    required List<int> bbox,
+    required img.ColorRgb8 color,
+    required String labelText,
+  }) {
+    final int x1 = bbox[0], y1 = bbox[1], x2 = bbox[2], y2 = bbox[3];
+
+    for (int y = max(1, y1); y <= min(H - 2, y2); y++) {
+      for (int x = max(1, x1); x <= min(W - 2, x2); x++) {
+        if (mask[y * W + x]) {
+          final bool isEdge = !mask[(y - 1) * W + x] ||
+              !mask[(y + 1) * W + x] ||
+              !mask[y * W + (x - 1)] ||
+              !mask[y * W + (x + 1)];
+          if (isEdge) {
+            canvas.setPixel(x, y, color);
+            canvas.setPixel(x + 1, y, color);
+          }
+        }
+      }
+    }
+
+    img.drawRect(canvas,
+        x1: x1, y1: y1, x2: x2, y2: y2, color: color, thickness: 2);
+
+    final int labelW = min(W - 8, labelText.length * 7 + 10);
+    const int labelH = 18;
+    final int maxLeft = max(2, W - labelW - 2);
+    final int lx1 = x1.clamp(2, maxLeft).toInt();
+    final int ly1 = (y1 - labelH - 2 >= 2) ? (y1 - labelH - 2) : (y1 + 2);
+    img.fillRect(canvas,
+        x1: lx1,
+        y1: ly1,
+        x2: lx1 + labelW,
+        y2: ly1 + labelH,
+        color: img.ColorRgb8(35, 35, 39));
+    img.drawRect(canvas,
+        x1: lx1, y1: ly1, x2: lx1 + labelW, y2: ly1 + labelH, color: color);
+    img.drawString(canvas, labelText,
+        font: img.arial14,
+        x: lx1 + 5,
+        y: ly1 + 2,
+        color: img.ColorRgb8(255, 255, 255));
+  }
+
+  static img.Image _drawPoseOverlayOnImage(
+      img.Image src, List<List<double>> kps) {
+    final out = img.Image.from(src);
+    const edges = [
+      [0, 1], [0, 2], [1, 3], [2, 4],
+      [5, 6], [5, 7], [7, 9], [6, 8], [8, 10],
+      [5, 11], [6, 12], [11, 12],
+      [11, 13], [13, 15], [12, 14], [14, 16],
+    ];
+
+    for (final e in edges) {
+      final a = kps[e[0]];
+      final b = kps[e[1]];
+      if (a[2] >= 0.20 && b[2] >= 0.20 && a[1] > 0 && b[1] > 0) {
+        img.drawLine(
+          out,
+          x1: a[0].round(),
+          y1: a[1].round(),
+          x2: b[0].round(),
+          y2: b[1].round(),
+          color: img.ColorRgb8(0, 230, 118),
+          thickness: 2,
+        );
+      }
+    }
+
+    for (final kp in kps) {
+      if (kp[2] >= 0.20 && kp[1] > 0) {
+        img.fillCircle(
+          out,
+          x: kp[0].round(),
+          y: kp[1].round(),
+          radius: 4,
+          color: img.ColorRgb8(255, 87, 34),
+        );
+      }
+    }
+    return out;
+  }
+
+  static Map<String, dynamic> _extractDominantColorKMeans(
+    List<List<int>> pixels,
+    List<List<int>> coords,
+    img.Image selectedPixImg,
+    Map<String, dynamic>? cssLookup,
+  ) {
+    final int k = min(3, pixels.length);
+    final rng = Random(42);
+    List<List<double>> centers = List.generate(
+      k,
+      (i) => pixels[rng.nextInt(pixels.length)]
+          .map((v) => v.toDouble())
+          .toList(),
+    );
+
+    List<int> labels = List<int>.filled(pixels.length, 0);
+    for (int iter = 0; iter < 6; iter++) {
+      final sum = List.generate(k, (_) => [0.0, 0.0, 0.0]);
+      final cnt = List<int>.filled(k, 0);
+      for (int i = 0; i < pixels.length; i++) {
+        double bestD = double.infinity;
+        int bestC = 0;
+        for (int c = 0; c < k; c++) {
+          final dr = pixels[i][0] - centers[c][0];
+          final dg = pixels[i][1] - centers[c][1];
+          final db = pixels[i][2] - centers[c][2];
+          final d = dr * dr + dg * dg + db * db;
+          if (d < bestD) {
+            bestD = d;
+            bestC = c;
+          }
+        }
+        labels[i] = bestC;
+        sum[bestC][0] += pixels[i][0];
+        sum[bestC][1] += pixels[i][1];
+        sum[bestC][2] += pixels[i][2];
+        cnt[bestC]++;
+      }
+      for (int c = 0; c < k; c++) {
+        if (cnt[c] > 0) {
+          centers[c] = [
+            sum[c][0] / cnt[c],
+            sum[c][1] / cnt[c],
+            sum[c][2] / cnt[c]
+          ];
+        }
+      }
+    }
+
+    final counts = List<int>.filled(k, 0);
+    for (final l in labels) {
+      counts[l]++;
+    }
+    int domCluster = 0;
+    for (int c = 1; c < k; c++) {
+      if (counts[c] > counts[domCluster]) domCluster = c;
+    }
+
+    final List<int> rList = [], gList = [], bList = [];
+    for (int i = 0; i < pixels.length; i++) {
+      if (labels[i] == domCluster) {
+        rList.add(pixels[i][0]);
+        gList.add(pixels[i][1]);
+        bList.add(pixels[i][2]);
+        selectedPixImg.setPixelRgb(coords[i][0], coords[i][1], 0, 230, 80);
+      }
+    }
+
+    rList.sort();
+    gList.sort();
+    bList.sort();
+    final mid = rList.length ~/ 2;
+    final medR = rList[mid], medG = gList[mid], medB = bList[mid];
+
+    final rf = medR / 255.0, gf = medG / 255.0, bf = medB / 255.0;
+    final maxV = max(rf, max(gf, bf));
+    final minV = min(rf, min(gf, bf));
+    final delta = maxV - minV;
+
+    double hDeg = 0.0;
+    if (delta > 1e-5) {
+      if (maxV == rf) {
+        hDeg = 60.0 * (((gf - bf) / delta) % 6);
+      } else if (maxV == gf) {
+        hDeg = 60.0 * (((bf - rf) / delta) + 2);
+      } else {
+        hDeg = 60.0 * (((rf - gf) / delta) + 4);
+      }
+      if (hDeg < 0) hDeg += 360.0;
+    }
+
+    final openCvH = (hDeg / 2.0).clamp(0.0, 179.0);
+    final openCvS = (maxV < 1e-5 ? 0.0 : (delta / maxV)) * 255.0;
+    final openCvV = maxV * 255.0;
+
+    final family = ColabColorExtractor.classifyColorFamilyHsv(
+      h: openCvH,
+      s: openCvS,
+      v: openCvV,
+      r: medR.toDouble(),
+      g: medG.toDouble(),
+      b: medB.toDouble(),
+    );
+
+    String cssName = 'unknown';
+    double bestDist = 8.0;
+    if (cssLookup != null && cssLookup.containsKey(family)) {
+      final labMed = ColabColorExtractor.rgbToLab(medR, medG, medB);
+      bestDist = double.infinity;
+      for (final s in cssLookup[family]!) {
+        final labS =
+            (s['lab'] as List).map((e) => (e as num).toDouble()).toList();
+        final d = ColabColorExtractor.deltaE(labMed, labS);
+        if (d < bestDist) {
+          bestDist = d;
+          cssName = s['name'];
+        }
+      }
+    }
+
+    final displayName = ColabColorExtractor.describeColorVariant(
+      family: family,
+      cssName: cssName,
+      hDeg: hDeg,
+      sPct: openCvS / 255.0 * 100.0,
+      vPct: openCvV / 255.0 * 100.0,
+    );
+
+    final hex = '#${medR.toRadixString(16).padLeft(2, '0').toUpperCase()}'
+        '${medG.toRadixString(16).padLeft(2, '0').toUpperCase()}'
+        '${medB.toRadixString(16).padLeft(2, '0').toUpperCase()}';
+
+    return {
+      'display_name': _capitalize(displayName),
+      'hex': hex,
+      'rgb': [medR, medG, medB],
+      'hsv': [
+        double.parse(hDeg.toStringAsFixed(0)),
+        double.parse((openCvS / 255.0 * 100.0).toStringAsFixed(0)),
+        double.parse((openCvV / 255.0 * 100.0).toStringAsFixed(0)),
+      ],
+      'deltaE': bestDist,
+    };
+  }
+
+  static String _capitalize(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+  static img.Image _applyMedianFilter(img.Image src) {
+    final w = src.width, h = src.height;
+    final out = img.Image(width: w, height: h);
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        if (x == 0 || x == w - 1 || y == 0 || y == h - 1) {
+          out.setPixel(x, y, src.getPixel(x, y));
+          continue;
+        }
+        final rL = <int>[], gL = <int>[], bL = <int>[];
+        for (int dy = -1; dy <= 1; dy++) {
+          for (int dx = -1; dx <= 1; dx++) {
+            final p = src.getPixel(x + dx, y + dy);
+            rL.add(p.r.toInt());
+            gL.add(p.g.toInt());
+            bL.add(p.b.toInt());
+          }
+        }
+        rL.sort();
+        gL.sort();
+        bL.sort();
+        out.setPixelRgb(x, y, rL[4], gL[4], bL[4]);
+      }
+    }
+    return out;
+  }
+
+  static img.Image _applySharpening(img.Image src) {
+    final blurred = img.gaussianBlur(img.Image.from(src), radius: 1);
+    final w = src.width, h = src.height;
+    final out = img.Image(width: w, height: h);
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        final p = src.getPixel(x, y);
+        final b = blurred.getPixel(x, y);
+        out.setPixelRgb(
+          x,
+          y,
+          (p.r * 1.15 - b.r * 0.15).clamp(0, 255).toInt(),
+          (p.g * 1.15 - b.g * 0.15).clamp(0, 255).toInt(),
+          (p.b * 1.15 - b.b * 0.15).clamp(0, 255).toInt(),
+        );
+      }
+    }
+    return out;
+  }
+}
+
+
+========================================
+FILE: lib/app/controllers/ai_recommendation_controller.dart
+========================================
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:mobile/app/models/detection_result.dart';
+import 'package:mobile/app/models/history_item.dart';
+import 'package:mobile/app/services/ai_service.dart';
+import 'package:mobile/app/services/history_service.dart';
+
+/// Controller Halaman Rekomendasi AI ("AI Fashion Intelligence Dashboard").
+/// Field yang diisi secara async dijadikan Rx agar view (Obx) otomatis rebuild.
+class AiRecommendationController extends GetxController {
+  final HistoryService _historyService = Get.find<HistoryService>();
+
+  // State data warna (plain — diset sekali di onInit, tidak berubah lagi)
+  late String undertone;
+  late String colorName;
+  late String colorHex;
+  late List<int> rgb;
+  late List<double> hsv;
+  late List<double> lab;
+  late double deltaE;
+  Uint8List? originalImageBytes;
+  DetectionResult? detectionResult;
+
+  // Reactive: diisi setelah async init/compute
+  final Rx<Map<String, dynamic>> dtResult = Rx<Map<String, dynamic>>({});
+  final Rx<Map<String, dynamic>> knnResult = Rx<Map<String, dynamic>>({});
+  final Rx<Map<String, dynamic>> selectedResult =
+      Rx<Map<String, dynamic>>({});
+  final RxString bestModel = 'KNN'.obs;
+  final RxList<Map<String, dynamic>> palette = RxList<Map<String, dynamic>>([]);
+  final RxList<Map<String, dynamic>> modelComparisons =
+      RxList<Map<String, dynamic>>([]);
+  final RxString localImagePath = ''.obs;
+
+  // Status UI
+  final RxBool isLoading = true.obs;
+  final RxBool isSaving = false.obs;
+  final RxBool isSaved = false.obs;
+  final RxString saveErrorMessage = ''.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final args = Get.arguments as Map<String, dynamic>? ?? {};
+
+    if (args.containsKey('historyItem')) {
+      // --- Mode: Dibuka dari Riwayat ---
+      final HistoryItem item = args['historyItem'];
+      undertone = item.undertone;
+      colorName = item.detected.name;
+      colorHex = item.detected.hex;
+      rgb = item.detected.rgb;
+      hsv = item.detected.hsv;
+      lab = item.detected.lab;
+      deltaE = item.detected.deltaE;
+      isSaved.value = true;
+
+      // Muat path foto lokal
+      if (item.imageFileName != null) {
+        _historyService.getLocalImagePath(item.imageFileName).then((path) {
+          if (path != null) localImagePath.value = path;
+        });
+      }
+
+      // FIX: selalu hitung ulang (model deterministik) supaya jejak aturan
+      // Decision Tree & tabel tetangga KNN terisi lengkap.
+      _recomputeAI();
+    } else if (args.containsKey('detectionResult')) {
+      // --- Mode: Dari Alur Analisis Aktif ---
+      final DetectionResult dr = args['detectionResult'];
+      detectionResult = dr;
+      undertone = args['undertone']?.toString() ?? 'warm';
+      colorName = dr.name;
+      colorHex = dr.hex;
+      rgb = dr.rgb;
+      hsv = dr.hsv;
+      lab = dr.lab;
+      deltaE = dr.deltaE;
+      originalImageBytes = dr.originalBytes;
+
+      // Ambil hasil prediksi kedua model.
+      dtResult.value = _safeMap(args['dtResult']);
+      knnResult.value = _safeMap(args['knnResult']);
+
+      // Terima evaluasi lokal dari 10 data testing terdekat.
+      modelComparisons.assignAll(
+        _safePaletteList(args['modelComparisons']),
+      );
+
+      // Terima model terbaik yang sudah dipilih sebelumnya.
+      bestModel.value = args['bestModel']?.toString() ?? 'KNN';
+
+      // Prediksi akhir wajib berasal dari model terbaik.
+      final receivedResult = _safeMap(args['selectedResult']);
+      selectedResult.value = receivedResult.isNotEmpty
+          ? receivedResult
+          : (bestModel.value == 'KNN'
+              ? knnResult.value
+              : dtResult.value);
+
+      // Gunakan palet yang sudah dibuat berdasarkan model terpilih.
+      palette.assignAll(_safePaletteList(args['palette']));
+
+      // Fallback jika palet belum dikirim.
+      if (palette.isEmpty) {
+        palette.assignAll(AIService.generatePalette(
+          detectedName: colorName,
+          detectedHex: colorHex,
+          detectedHue: hsv[0],
+          undertone: undertone,
+          isRecommended:
+              (selectedResult.value['label'] as int? ?? 0) == 1,
+          outfitColors: _outfitColors,
+        ));
+      }
+
+      isLoading.value = false;
+
+      // Simpan otomatis ke Firestore satu kali
+      if (args['isFromAnalysis'] == true && !isSaved.value) {
+        _saveToHistory(dr);
+      }
+    } else {
+      // Fallback: tidak ada argumen yang dikenal
+      undertone = 'warm';
+      colorName = 'Warna';
+      colorHex = '#FFFFFF';
+      rgb = [255, 255, 255];
+      hsv = [0.0, 0.0, 100.0];
+      lab = [100.0, 0.0, 0.0];
+      deltaE = 0.0;
+      isLoading.value = false;
+    }
+  }
+
+  // ─────────────────────────── Helper type-safe ───────────────────────────
+
+
+  /// Semua warna outfit yang berhasil dideteksi Computer Vision.
+  List<Map<String, dynamic>> get _outfitColors {
+    final items = detectionResult?.detectedItems ?? [];
+
+    return items.map((item) => <String, dynamic>{
+      'name': item.colorName,
+      'hex': item.hex,
+      'hue': item.hsv.isNotEmpty ? item.hsv[0] : 0.0,
+      'item': item.item,
+    }).toList();
+  }
+
+  static Map<String, dynamic> _safeMap(dynamic raw) {
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return <String, dynamic>{};
+  }
+
+  static List<Map<String, dynamic>> _safePaletteList(dynamic raw) {
+    if (raw == null) return [];
+    if (raw is List<Map<String, dynamic>>) return raw;
+    if (raw is List) {
+      return raw
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    return [];
+  }
+
+  // ────────────────────────── Hitung Ulang AI ─────────────────────────────
+
+  /// Menentukan model terbaik berdasarkan evaluasi lokal data testing.
+  void _applyBestModel(List<double> features) {
+    modelComparisons.assignAll(
+      AIService.evaluateModelsForInput(features),
+    );
+
+    bestModel.value = AIService.bestModelForInput(features);
+
+    selectedResult.value = bestModel.value == 'KNN'
+        ? knnResult.value
+        : dtResult.value;
+
+    final isRecommended =
+        (selectedResult.value['label'] as int? ?? 0) == 1;
+
+    palette.assignAll(AIService.generatePalette(
+      detectedName: colorName,
+      detectedHex: colorHex,
+      detectedHue: hsv[0],
+      undertone: undertone,
+      isRecommended: isRecommended,
+      outfitColors: _outfitColors,
+    ));
+  }
+
+  void _recomputeAI() {
+    isLoading.value = true;
+    AIService.init().then((_) {
+      final feats = AIService.extractFeatures(
+        undertone: undertone,
+        red: rgb[0],
+        green: rgb[1],
+        blue: rgb[2],
+        hue: hsv[0],
+        saturation: hsv[1],
+        value: hsv[2],
+      );
+      dtResult.value = AIService.predictDecisionTree(feats);
+      knnResult.value = AIService.predictKNN(feats);
+
+      _applyBestModel(feats);
+      isLoading.value = false;
+    }).catchError((e, st) {
+      debugPrint('AiRecommendationController._recomputeAI error: $e\n$st');
+      isLoading.value = false;
+    });
+  }
+
+  // ─────────────────────────── Simpan Riwayat ─────────────────────────────
+
+  Future<void> _saveToHistory(DetectionResult dr) async {
+    isSaving.value = true;
+    saveErrorMessage.value = '';
+    try {
+      String? savedFileName;
+      if (originalImageBytes != null) {
+        savedFileName =
+            await _historyService.saveLocalImage(originalImageBytes!);
+      }
+
+      final aiObj = AiResult(
+        dtLabel: (dtResult.value['label'] as int?) ?? 0,
+        knnLabel: (knnResult.value['label'] as int?) ?? 0,
+        knnScore1: (knnResult.value['score1'] as num?)?.toDouble() ?? 0.0,
+        recommendation: ((selectedResult.value['label'] as int?) == 1)
+            ? 'Direkomendasikan'
+            : 'Tidak direkomendasikan',
+        comboPalettes: List<Map<String, dynamic>>.from(palette),
+      );
+
+      final historyItem = HistoryItem(
+        id: '',
+        undertone: undertone,
+        detected: DetectedColor(
+          name: colorName,
+          hex: colorHex,
+          rgb: rgb,
+          hsv: hsv,
+          lab: lab,
+          deltaE: deltaE,
+        ),
+        ai: aiObj,
+        imageFileName: savedFileName,
+        createdAt: DateTime.now(),
+      );
+
+      await _historyService.addHistory(historyItem);
+      isSaved.value = true;
+    } catch (e) {
+      saveErrorMessage.value = 'Gagal menyimpan ke riwayat cloud: $e';
+    } finally {
+      isSaving.value = false;
+    }
+  }
+
+  void retrySave() {
+    if (originalImageBytes != null) {
+      final dr = DetectionResult(
+        name: colorName,
+        hex: colorHex,
+        rgb: rgb,
+        hsv: hsv,
+        lab: lab,
+        deltaE: deltaE,
+        processingSteps: [],
+        segmentationMasks: [],
+        detectedItems: [],
+        estimatedHeightCm: 175.0,
+        poseResult: PoseDetectionResult(
+          visibleCount: 17,
+          totalCount: 17,
+          isQualityOk: true,
+          keypoints: [],
+          skeletonVisualBytes: originalImageBytes!,
+        ),
+        annotatedImageBytes: originalImageBytes!,
+        fileName: 'outfit.jpg',
+        fileSizeBytes: originalImageBytes!.length,
+        width: 320,
+        height: 320,
+        source: 'Kamera',
+        originalBytes: originalImageBytes!,
+      );
+      _saveToHistory(dr);
+    }
+  }
+}
+
+
+========================================
+FILE: lib/app/views/ai_recommendation_view.dart
+========================================
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:mobile/app/controllers/ai_recommendation_controller.dart';
+import 'package:mobile/app/core/theme.dart';
+import 'package:mobile/app/core/utils.dart';
+import 'package:mobile/app/routes/app_routes.dart';
+import 'package:mobile/app/widgets/app_card.dart';
+import 'package:mobile/app/widgets/gradient_background.dart';
+import 'package:mobile/app/widgets/primary_button.dart';
+
+class AiRecommendationView extends GetView<AiRecommendationController> {
+  const AiRecommendationView({super.key});
+
+  static const Color _deepPurple = Color(0xFF6A3FA8);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        toolbarHeight: 72,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppTheme.textNavy,
+            size: 24,
+          ),
+          onPressed: () => Get.back(),
+        ),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.spa_rounded,
+                  color: AppTheme.primaryGradientStart,
+                  size: 20,
+                ),
+                SizedBox(width: 4),
+                Text(
+                  'ColorFit',
+                  style: TextStyle(
+                    color: AppTheme.primaryGradientStart,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 2),
+            Text(
+              'AI Fashion Intelligence Dashboard',
+              style: TextStyle(
+                color: AppTheme.textNavy,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: GradientBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Obx(() {
+                  final msg = controller.saveErrorMessage.value;
+                  if (msg.isEmpty) return const SizedBox.shrink();
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.orange.withOpacity(0.4)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          color: Colors.orange,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            msg,
+                            style: const TextStyle(
+                              color: Colors.orange,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: controller.retrySave,
+                          child: const Text(
+                            'Coba Lagi',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                Obx(
+                  () => controller.isLoading.value
+                      ? const Padding(
+                          padding: EdgeInsets.only(bottom: 10),
+                          child: LinearProgressIndicator(minHeight: 3),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                Obx(() => _buildSummaryHeaderCard()),
+                const SizedBox(height: 12),
+                _buildPreprocessingSection(),
+                const SizedBox(height: 12),
+                Obx(() => _buildDecisionTreeSection()),
+                const SizedBox(height: 12),
+                Obx(() => _buildKnnSection()),
+                const SizedBox(height: 12),
+                Obx(() => _buildModelComparisonSection()),
+                const SizedBox(height: 14),
+                Obx(() => _buildFinalRecommendationSection()),
+                const SizedBox(height: 20),
+                PrimaryButton(
+                  text: 'Kembali ke Beranda',
+                  icon: Icons.home_rounded,
+                  onPressed: () => Get.offAllNamed(Routes.MAIN),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ringkasan
+  // ---------------------------------------------------------------------------
+
+  // Dashboard ringkasan hasil analisis outfit.
+  Widget _buildSummaryHeaderCard() {
+    final dr = controller.detectionResult;
+    final items = dr?.detectedItems ?? [];
+    final imageBytes = controller.originalImageBytes;
+    final localPath = controller.localImagePath.value;
+
+    Widget photo;
+
+    if (imageBytes != null) {
+      photo = Image.memory(
+        imageBytes,
+        width: double.infinity,
+        height: 190,
+        fit: BoxFit.cover,
+      );
+    } else if (localPath.isNotEmpty && File(localPath).existsSync()) {
+      photo = Image.file(
+        File(localPath),
+        width: double.infinity,
+        height: 190,
+        fit: BoxFit.cover,
+      );
+    } else {
+      photo = Container(
+        height: 150,
+        color: const Color(0xFFF1EAF8),
+        child: const Center(
+          child: Icon(Icons.checkroom_rounded, size: 52, color: _deepPurple),
+        ),
+      );
+    }
+
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: _deepPurple.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: _deepPurple,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 9),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'HASIL ANALISIS OUTFIT',
+                      style: TextStyle(
+                        color: AppTheme.textNavy,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Computer Vision & AI Fashion Intelligence',
+                      style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9F7EF),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'ANALYZED',
+                  style: TextStyle(
+                    color: Color(0xFF258451),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: SizedBox(width: double.infinity, height: 190, child: photo),
+          ),
+
+          const SizedBox(height: 13),
+
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _dashboardInfoChip(
+                Icons.person_outline_rounded,
+                'Undertone: ${controller.undertone.capitalizeFirst}',
+              ),
+              _dashboardInfoChip(
+                Icons.palette_outlined,
+                'Warna utama: ${controller.colorName}',
+              ),
+              _dashboardInfoChip(
+                Icons.auto_awesome_outlined,
+                'Model: ${controller.bestModel.value}',
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 15),
+
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'DETAIL WARNA UTAMA',
+                  style: TextStyle(
+                    color: AppTheme.textNavy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: AppUtils.hexToColor(controller.colorHex),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppTheme.cardBorder),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 9),
+
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: [
+              _dashboardValueCard('HEX', controller.colorHex.toUpperCase()),
+              _dashboardValueCard(
+                'RGB',
+                '${controller.rgb[0]}, ${controller.rgb[1]}, ${controller.rgb[2]}',
+              ),
+              _dashboardValueCard(
+                'HSV',
+                '${controller.hsv[0].toStringAsFixed(0)}?, '
+                    '${controller.hsv[1].toStringAsFixed(0)}%, '
+                    '${controller.hsv[2].toStringAsFixed(0)}%',
+              ),
+              _dashboardValueCard(
+                'DELTA E',
+                controller.deltaE.toStringAsFixed(2),
+              ),
+            ],
+          ),
+
+          if (items.isNotEmpty) ...[
+            const SizedBox(height: 17),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'ITEM OUTFIT TERDETEKSI',
+                    style: TextStyle(
+                      color: AppTheme.textNavy,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${items.length} ITEM',
+                  style: const TextStyle(
+                    color: _deepPurple,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ...items.map((item) {
+              final itemColor = AppUtils.hexToColor(item.hex);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFCFAFF),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.memory(
+                        item.cropImageBytes,
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 48,
+                          height: 48,
+                          color: const Color(0xFFF1EAF8),
+                          child: const Icon(Icons.checkroom_rounded),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: itemColor,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(color: AppTheme.cardBorder),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.item,
+                            style: const TextStyle(
+                              color: AppTheme.textNavy,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${item.colorName} ? ${item.hex.toUpperCase()}',
+                            style: const TextStyle(
+                              color: AppTheme.textMuted,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      '${(item.confidence * 100).toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                        color: _deepPurple,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ] else ...[
+            const SizedBox(height: 10),
+            const Text(
+              'Detail item pakaian tersedia pada hasil deteksi aktif.',
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _dashboardInfoChip(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F0FA),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: _deepPurple, size: 13),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppTheme.textNavy,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dashboardValueCard(String label, String value) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 105),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F6FB),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: AppTheme.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppTheme.textMuted,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppTheme.textNavy,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryParam(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1.5),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 62,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          const Text(
+            ': ',
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: AppTheme.textNavy,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 1. AI Preprocessing
+  // ---------------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------------
+  // 1. AI PREPROCESSING - VISUAL PIPELINE
+  // ---------------------------------------------------------------------------
+  Widget _buildPreprocessingSection() {
+    final steps = controller.detectionResult?.processingSteps ?? [];
+
+    return _CollapsibleCard(
+      icon: Icons.memory_rounded,
+      iconColor: _deepPurple,
+      title: '1. AI Preprocessing',
+      subtitle: 'Visualisasi tahapan pengolahan citra sebelum analisis AI.',
+      initiallyExpanded: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'IMAGE PROCESSING PIPELINE',
+                    style: TextStyle(
+                      color: AppTheme.textNavy,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${steps.length} TAHAP',
+                  style: const TextStyle(
+                    color: _deepPurple,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 11),
+
+            if (steps.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F6FB),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  'Visual tahapan preprocessing tidak tersimpan pada data riwayat ini.',
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                ),
+              )
+            else
+              SizedBox(
+                height: 143,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: steps.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    final step = steps[index];
+                    return Container(
+                      width: 124,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFCFAFF),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.cardBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.memory(
+                                step.pngBytes,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: const Color(0xFFF1EAF8),
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.image_not_supported_outlined,
+                                      color: _deepPurple,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            '${index + 1}. ${step.label}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.textNavy,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (step.subtitle.isNotEmpty)
+                            Text(
+                              step.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppTheme.textMuted,
+                                fontSize: 8,
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+            const SizedBox(height: 12),
+
+            Container(
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F0FA),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: _deepPurple,
+                    size: 17,
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Setiap tahap menampilkan hasil pemrosesan citra yang digunakan dalam pipeline Computer Vision ColorFit.',
+                      style: TextStyle(
+                        color: AppTheme.textMuted,
+                        fontSize: 10,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDecisionTreeSection() {
+    final dt = controller.dtResult.value;
+    final isRecommended = (dt['label'] as int? ?? 0) == 1;
+    final path = (dt['path'] as List?) ?? [];
+    final resultColor = isRecommended ? AppTheme.success : AppTheme.accentWarm;
+
+    final nodes = <Widget>[
+      _flowNode(
+        'INPUT DATA OUTFIT',
+        bg: const Color(0xFFFFF3DE),
+        border: const Color(0xFFEFD5A5),
+        icon: Icons.palette_rounded,
+        bold: true,
+      ),
+      const SizedBox(height: 8),
+      _flowNode(
+        'Undertone ? RGB ? HSV',
+        bg: const Color(0xFFF3EDFC),
+        border: const Color(0xFFE0D2F2),
+        icon: Icons.analytics_outlined,
+      ),
+    ];
+
+    for (int i = 0; i < path.length; i++) {
+      final step = path[i] as Map;
+      final goesLeft = step['goes'] == 'left';
+      final threshold = (step['threshold'] as num?)?.toStringAsFixed(2) ?? '-';
+      final value = (step['value'] as num?)?.toStringAsFixed(2) ?? '-';
+      final feature = step['feature']?.toString() ?? 'Fitur';
+
+      nodes.add(_flowArrow(goesLeft ? 'YA' : 'TIDAK'));
+
+      nodes.add(
+        _flowNode(
+          '$feature ? $threshold ?',
+          bg: const Color(0xFFF0E9FA),
+          border: const Color(0xFFD8C4EF),
+          icon: Icons.account_tree_outlined,
+          sub: 'Nilai input: $value',
+          mono: true,
+          bold: true,
+        ),
+      );
+    }
+
+    nodes.add(_flowArrow('HASIL KLASIFIKASI'));
+
+    nodes.add(
+      _flowNode(
+        isRecommended ? 'DIREKOMENDASIKAN' : 'TIDAK DIREKOMENDASIKAN',
+        bg: resultColor.withOpacity(0.12),
+        border: resultColor.withOpacity(0.45),
+        icon: isRecommended
+            ? Icons.check_circle_rounded
+            : Icons.info_outline_rounded,
+        iconColor: resultColor,
+        textColor: resultColor,
+        bold: true,
+      ),
+    );
+
+    return _CollapsibleCard(
+      icon: Icons.account_tree_rounded,
+      iconColor: _deepPurple,
+      title: '2. Decision Tree',
+      subtitle: 'Visualisasi proses klasifikasi berbasis aturan',
+      trailing: _statusPill(isRecommended),
+      initiallyExpanded: true,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFCFAFF),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFEAE0F4)),
+        ),
+        child: Column(children: nodes),
+      ),
+    );
+  }
+
+  Widget _flowNode(
+    String text, {
+    required Color bg,
+    required Color border,
+    IconData? icon,
+    Color? iconColor,
+    Color? textColor,
+    String? sub,
+    bool mono = false,
+    bool bold = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: iconColor ?? AppTheme.textNavy),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: textColor ?? AppTheme.textNavy,
+                    fontSize: 11.5,
+                    fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                    fontFamily: mono ? 'monospace' : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (sub != null)
+            Text(
+              sub,
+              style: const TextStyle(color: AppTheme.textLight, fontSize: 9.5),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _flowArrow(String label) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        children: [
+          Container(width: 2, height: 8, color: _deepPurple),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryGradientStart.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: _deepPurple,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const Icon(
+            Icons.arrow_drop_down_rounded,
+            color: _deepPurple,
+            size: 20,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. KNN
+  // ---------------------------------------------------------------------------
+
+  Widget _buildKnnSection() {
+    final knn = controller.knnResult.value;
+    final isRecommended = (knn['label'] as int? ?? 0) == 1;
+    final neighbors = (knn['neighbors'] as List?) ?? [];
+
+    double maxDistance = 0;
+    for (final raw in neighbors) {
+      final n = raw as Map;
+      final d = (n['distance'] as num?)?.toDouble() ?? 0;
+      if (d > maxDistance) maxDistance = d;
+    }
+
+    return _CollapsibleCard(
+      icon: Icons.hub_rounded,
+      iconColor: const Color(0xFF5275B9),
+      title: '3. K-Nearest Neighbors',
+      subtitle: 'Analisis kemiripan berdasarkan 5 tetangga terdekat',
+      trailing: _statusPill(isRecommended),
+      initiallyExpanded: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 14),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F0FA),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.near_me_rounded, color: _deepPurple, size: 20),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Nearest Neighbors',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textNavy,
+                        ),
+                      ),
+                      Text(
+                        '${neighbors.length} sampel tetangga ditemukan',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppTheme.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Text(
+                  'K = 5',
+                  style: TextStyle(
+                    color: _deepPurple,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          if (neighbors.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(
+                child: Text(
+                  'Data tetangga belum tersedia.',
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                ),
+              ),
+            )
+          else
+            ...neighbors.asMap().entries.map((entry) {
+              final index = entry.key + 1;
+              final n = Map<String, dynamic>.from(entry.value as Map);
+
+              final name = n['name']?.toString() ?? 'Warna';
+              final hex = n['hex']?.toString() ?? '#888888';
+              final distance = (n['distance'] as num?)?.toDouble() ?? 0.0;
+              final isRec = (n['label'] as int?) == 1;
+
+              final color = AppUtils.hexToColor(hex);
+              final statusColor = isRec
+                  ? AppTheme.success
+                  : AppTheme.accentWarm;
+
+              final progress = maxDistance > 0
+                  ? (distance / maxDistance).clamp(0.0, 1.0)
+                  : 0.0;
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 9),
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppTheme.cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 27,
+                      height: 27,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0E9FA),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        '$index',
+                        style: const TextStyle(
+                          color: _deepPurple,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    Container(
+                      width: 39,
+                      height: 43,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: AppTheme.cardBorder),
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.textNavy,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            hex.toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 9,
+                              color: AppTheme.textMuted,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: LinearProgressIndicator(
+                              value: 1 - progress,
+                              minHeight: 4,
+                              backgroundColor: const Color(0xFFEDE8F3),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                _deepPurple,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 9),
+
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          distance.toStringAsFixed(3),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.textNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusColor.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            isRec ? 'Cocok' : 'Tidak',
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+          const SizedBox(height: 5),
+
+          const Text(
+            'Semakin kecil nilai jarak, semakin mirip sampel dengan warna input.',
+            style: TextStyle(
+              color: AppTheme.textLight,
+              fontSize: 9.5,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusPill(bool rec) {
+    final c = rec ? AppTheme.success : AppTheme.accentWarm;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: c.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        rec ? 'Cocok' : 'Tidak cocok',
+        style: TextStyle(color: c, fontSize: 10, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. Perbandingan Model
+  // ---------------------------------------------------------------------------
+
+  Widget _buildModelComparisonSection() {
+    final comps = controller.modelComparisons;
+
+    Map<String, dynamic> findModel(String name) {
+      for (final item in comps) {
+        if (item['model'] == name) return item;
+      }
+      return <String, dynamic>{};
+    }
+
+    final dt = findModel('Decision Tree');
+    final knn = findModel('KNN');
+
+    double metric(Map<String, dynamic> data, String key) =>
+        ((data[key] as num?)?.toDouble() ?? 0.0).clamp(0.0, 1.0);
+
+    final metrics = [
+      ('Accuracy', 'accuracy'),
+      ('Precision', 'precision'),
+      ('Recall', 'recall'),
+      ('F1-Score', 'f1'),
+    ];
+
+    final dtBest = controller.bestModel.value == 'Decision Tree';
+    final knnBest = controller.bestModel.value == 'KNN';
+
+    Widget modelLegend(String name, Color color, bool selected) {
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withOpacity(0.2)),
+          ),
+          child: Column(
+            children: [
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                selected ? 'MODEL TERPILIH' : 'MODEL PEMBANDING',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget metricRow(String title, String key) {
+      final a = metric(dt, key);
+      final b = metric(knn, key);
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppTheme.textNavy,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Text(
+                  'DT ${(a * 100).toStringAsFixed(1)}%',
+                  style: const TextStyle(
+                    color: Color(0xFFAE8BD5),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Text(
+                  'KNN ${(b * 100).toStringAsFixed(1)}%',
+                  style: const TextStyle(
+                    color: _deepPurple,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 7),
+
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: (a * 1000).round().clamp(1, 1000),
+                    child: Container(height: 9, color: const Color(0xFFC5A8E6)),
+                  ),
+                  Expanded(
+                    flex: ((1 - a) * 1000).round().clamp(1, 1000),
+                    child: Container(height: 9, color: const Color(0xFFF0EAF6)),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 4),
+
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: (b * 1000).round().clamp(1, 1000),
+                    child: Container(height: 9, color: _deepPurple),
+                  ),
+                  Expanded(
+                    flex: ((1 - b) * 1000).round().clamp(1, 1000),
+                    child: Container(height: 9, color: const Color(0xFFF0EAF6)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return AppCard(
+      padding: const EdgeInsets.all(15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.insights_rounded, color: _deepPurple, size: 22),
+              const SizedBox(width: 9),
+              const Expanded(
+                child: Text(
+                  '4. Perbandingan Model AI',
+                  style: TextStyle(
+                    color: AppTheme.textNavy,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.analytics_outlined,
+                color: _deepPurple,
+                size: 19,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'Evaluasi performa kedua algoritma klasifikasi.',
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+          ),
+
+          const SizedBox(height: 15),
+
+          Row(
+            children: [
+              modelLegend('Decision Tree', const Color(0xFFAE8BD5), dtBest),
+              const SizedBox(width: 9),
+              modelLegend('KNN', _deepPurple, knnBest),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          if (comps.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text(
+                  'Data evaluasi belum tersedia.',
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                ),
+              ),
+            )
+          else
+            ...metrics.map((m) => metricRow(m.$1, m.$2)),
+
+          const Divider(color: AppTheme.cardBorder),
+
+          const SizedBox(height: 7),
+
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F0FB),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.workspace_premium_rounded,
+                  color: _deepPurple,
+                  size: 22,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Model Terpilih',
+                        style: TextStyle(
+                          color: AppTheme.textMuted,
+                          fontSize: 9,
+                        ),
+                      ),
+                      Text(
+                        controller.bestModel.value,
+                        style: const TextStyle(
+                          color: _deepPurple,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppTheme.success,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          const Text(
+            '*Evaluasi menggunakan 10 sampel data testing terdekat. Metrik bukan tingkat keyakinan prediksi per gambar.',
+            style: TextStyle(
+              color: AppTheme.textLight,
+              fontSize: 9,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legendDot(Color c, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(color: AppTheme.textMuted, fontSize: 9.5),
+        ),
+      ],
+    );
+  }
+
+  Widget _metricBar(String label, double dtVal, double knnVal) {
+    Widget bar(double value, Color color) => ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 6,
+        child: LinearProgressIndicator(
+          value: value.clamp(0.0, 1.0),
+          backgroundColor: Colors.purple.withOpacity(0.07),
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 66,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppTheme.textNavy,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                bar(dtVal, const Color(0xFFC5A8E6)),
+                const SizedBox(height: 3),
+                bar(knnVal, _deepPurple),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 34,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  dtVal.toStringAsFixed(2),
+                  style: const TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 10,
+                  ),
+                ),
+                Text(
+                  knnVal.toStringAsFixed(2),
+                  style: const TextStyle(
+                    color: _deepPurple,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Hasil Rekomendasi Akhir
+  // ---------------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------------
+  // 5. HASIL REKOMENDASI AKHIR - COLORFIT PALETTE
+  // ---------------------------------------------------------------------------
+
+  Widget _buildFinalRecommendationSection() {
+    final prediction = controller.selectedResult.value;
+    final isRecommended = (prediction['label'] as int? ?? 0) == 1;
+    final colors = controller.palette.toList();
+
+    final combinations = <List<Map<String, dynamic>>>[];
+
+    for (int i = 0; i < colors.length; i += 5) {
+      final finish = (i + 5).clamp(0, colors.length);
+      combinations.add(colors.sublist(i, finish));
+    }
+
+    final statusColor = isRecommended ? AppTheme.success : AppTheme.accentWarm;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppTheme.cardBorder),
+        boxShadow: [
+          BoxShadow(
+            color: _deepPurple.withOpacity(0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(15),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppTheme.primaryGradientStart, _deepPurple],
+              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text(
+                    '5. Hasil Rekomendasi Akhir',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    controller.bestModel.value,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                const Text(
+                  'YOUR PERFECT COLOUR PALETTE',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFF3A1F66),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+
+                const SizedBox(height: 5),
+
+                Text(
+                  'Personalized for ${controller.undertone.capitalizeFirst} undertone',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                if (combinations.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'Palet warna belum tersedia.',
+                      style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                    ),
+                  )
+                else
+                  ...combinations.asMap().entries.map((entry) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 13),
+                      child: _buildPaletteCombination(
+                        entry.value,
+                        entry.key + 1,
+                      ),
+                    );
+                  }),
+
+                const SizedBox(height: 3),
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF7F3FC),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: const Color(0xFFE9DDF5)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.checkroom_rounded,
+                        color: _deepPurple,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Hasil Klasifikasi AI',
+                              style: TextStyle(
+                                color: AppTheme.textMuted,
+                                fontSize: 10,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              isRecommended
+                                  ? 'Warna direkomendasikan'
+                                  : 'Gunakan alternatif kombinasi warna',
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Satu kombinasi berisi maksimal lima warna.
+  Widget _buildPaletteCombination(
+    List<Map<String, dynamic>> colors,
+    int number,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFCFAFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE9E0F2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.palette_outlined, color: _deepPurple, size: 17),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'COLOR COMBINATION ${number.toString().padLeft(2, '0')}',
+                  style: const TextStyle(
+                    color: _deepPurple,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              Text(
+                '${colors.length} COLORS',
+                style: const TextStyle(
+                  color: AppTheme.textMuted,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 13),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: colors.map((item) {
+              return Expanded(child: _buildPaletteSwatch(item));
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Swatch warna dengan nama dan HEX.
+  Widget _buildPaletteSwatch(Map<String, dynamic> item) {
+    final hex = item['hex']?.toString() ?? '#FFFFFF';
+    final name = item['name']?.toString() ?? 'Warna';
+    final color = AppUtils.hexToColor(hex);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        children: [
+          AspectRatio(
+            aspectRatio: 0.72,
+            child: Container(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 7),
+
+          SizedBox(
+            height: 27,
+            child: Center(
+              child: Text(
+                name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppTheme.textNavy,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 3),
+
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              hex.toUpperCase(),
+              style: const TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 8,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Kartu yang bisa dibuka/ditutup
+// -----------------------------------------------------------------------------
+class _CollapsibleCard extends StatefulWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final Widget child;
+  final bool initiallyExpanded;
+
+  const _CollapsibleCard({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.child,
+    this.subtitle,
+    this.trailing,
+    this.initiallyExpanded = true,
+  });
+
+  @override
+  State<_CollapsibleCard> createState() => _CollapsibleCardState();
+}
+
+class _CollapsibleCardState extends State<_CollapsibleCard> {
+  late bool _open = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => setState(() => _open = !_open),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: widget.iconColor.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(widget.icon, color: widget.iconColor, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          widget.title,
+                          style: const TextStyle(
+                            color: AppTheme.textNavy,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      if (widget.subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.subtitle!,
+                          style: const TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 10.5,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (widget.trailing != null) ...[
+                  const SizedBox(width: 6),
+                  widget.trailing!,
+                ],
+                Icon(
+                  _open
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  color: AppTheme.textNavy,
+                ),
+              ],
+            ),
+          ),
+          if (_open) widget.child,
+        ],
+      ),
+    );
+  }
+}

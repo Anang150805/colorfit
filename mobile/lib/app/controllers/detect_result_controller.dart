@@ -70,15 +70,35 @@ class DetectResultController extends GetxController {
     final dtResult = AIService.predictDecisionTree(features);
     final knnResult = AIService.predictKNN(features);
 
-    final isRecommended = (knnResult['label'] as int) == 1;
+    
+    // 3. Evaluasi kedua model menggunakan 10 data testing terdekat.
+    final modelComparisons =
+        AIService.evaluateModelsForInput(features);
 
-    // 3. Bangun 4 palet harmoni warna
+    // 4. Tentukan model terbaik berdasarkan evaluasi lokal.
+    final bestModel = AIService.bestModelForInput(features);
+
+    // 5. Ambil hasil prediksi model terbaik.
+    final selectedResult =
+        bestModel == 'KNN' ? knnResult : dtResult;
+
+    final isRecommended =
+        (selectedResult['label'] as int) == 1;
+
+    // 6. Bangun palet berdasarkan model terbaik.
     final palette = AIService.generatePalette(
       detectedName: detectionResult.name,
       detectedHex: detectionResult.hex,
       detectedHue: detectionResult.hsv[0],
       undertone: undertone,
       isRecommended: isRecommended,
+      outfitColors: detectionResult.detectedItems.map((item) =>
+          <String, dynamic>{
+            'name': item.colorName,
+            'hex': item.hex,
+            'hue': item.hsv.isNotEmpty ? item.hsv[0] : 0.0,
+            'item': item.item,
+          }).toList(),
     );
 
     // 4. Buka Halaman Rekomendasi AI
@@ -89,6 +109,9 @@ class DetectResultController extends GetxController {
         'undertone': undertone,
         'dtResult': dtResult,
         'knnResult': knnResult,
+        'modelComparisons': modelComparisons,
+        'bestModel': bestModel,
+        'selectedResult': selectedResult,
         'palette': palette,
         'isFromAnalysis': true,
       },

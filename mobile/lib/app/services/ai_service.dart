@@ -8,7 +8,8 @@ class AIService {
   static Map<String, dynamic>? _dtModel;
   static Map<String, dynamic>? _knnModel;
   static List<Map<String, dynamic>>? _datasetOutfits;
-  static List<Map<String, dynamic>>? _modelComparisons;
+  static List<Map<String, dynamic>>? _testResults;
+  static Map<String, dynamic>? _metadata;
 
   /// Urutan fitur WAJIB konsisten
   static const List<String> featureOrder = [
@@ -29,7 +30,9 @@ class AIService {
     if (_dtModel != null && _knnModel != null) return;
 
     // 1. Decision Tree JSON
-    final dtStr = await rootBundle.loadString('assets/models/decision_tree_model.json');
+    final dtStr = await rootBundle.loadString(
+      'assets/models/decision_tree_model.json',
+    );
     _dtModel = jsonDecode(dtStr);
 
     // 2. KNN JSON
@@ -37,7 +40,9 @@ class AIService {
     _knnModel = jsonDecode(knnStr);
 
     // 3. Dataset Outfits CSV (untuk kandidat rekomendasi palet)
-    final csvStr = await rootBundle.loadString('assets/data/dataset_outfit_labeled.csv');
+    final csvStr = await rootBundle.loadString(
+      'assets/data/dataset_outfit_labeled.csv',
+    );
     final lines = csvStr.split('\n').where((l) => l.trim().isNotEmpty).toList();
     final header = lines.first.split(',').map((c) => c.trim()).toList();
     _datasetOutfits = [];
@@ -51,22 +56,23 @@ class AIService {
       _datasetOutfits!.add(map);
     }
 
-    // 4. Perbandingan Model CSV
-    final compStr = await rootBundle.loadString('assets/models/perbandingan_model.csv');
-    final compLines = compStr.split('\n').where((l) => l.trim().isNotEmpty).toList();
-    _modelComparisons = [];
-    for (final l in compLines.skip(1)) {
-      final parts = l.split(',');
-      if (parts.length >= 5) {
-        _modelComparisons!.add({
-          'model': parts[0].trim(),
-          'accuracy': double.tryParse(parts[1].trim()) ?? 0.0,
-          'precision': double.tryParse(parts[2].trim()) ?? 0.0,
-          'recall': double.tryParse(parts[3].trim()) ?? 0.0,
-          'f1': double.tryParse(parts[4].trim()) ?? 0.0,
-        });
-      }
-    }
+    // 4. Muat metadata hasil training 80:20
+    final metadataStr = await rootBundle.loadString(
+      'assets/models/metadata.json',
+    );
+    _metadata = Map<String, dynamic>.from(jsonDecode(metadataStr));
+
+    // 5. Muat 51 data testing dengan label aktual
+    final testStr = await rootBundle.loadString(
+      'assets/models/test_results.json',
+    );
+    final decodedTests = jsonDecode(testStr) as List;
+
+    _testResults = decodedTests
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+
+    // Evaluasi dihitung dari prediksi aktual kedua model terhadap test set.
   }
 
   /// Ekstraksi 10 fitur sesuai urutan standar
@@ -98,7 +104,7 @@ class AIService {
       hueSin,
       hueCos,
       saturation, // skala 0-100
-      value,      // skala 0-100
+      value, // skala 0-100
     ];
   }
 
@@ -144,8 +150,12 @@ class AIService {
   static Map<String, dynamic> predictKNN(List<double> features) {
     if (_knnModel == null) throw Exception('Model KNN belum dimuat.');
     final k = (_knnModel!['k'] as num).toInt();
-    final mean = List<double>.from((_knnModel!['scaler']['mean'] as List).map((e) => (e as num).toDouble()));
-    final scale = List<double>.from((_knnModel!['scaler']['scale'] as List).map((e) => (e as num).toDouble()));
+    final mean = List<double>.from(
+      (_knnModel!['scaler']['mean'] as List).map((e) => (e as num).toDouble()),
+    );
+    final scale = List<double>.from(
+      (_knnModel!['scaler']['scale'] as List).map((e) => (e as num).toDouble()),
+    );
 
     // Standarisasi fitur masukan
     final xScaled = <double>[];
@@ -156,13 +166,19 @@ class AIService {
     }
 
     final trainingVectors = _knnModel!['training_vectors'] as List;
-    final trainingLabels = List<int>.from((_knnModel!['training_labels'] as List).map((e) => (e as num).toInt()));
-    final trainingMeta = (_knnModel!['training_meta'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    final trainingLabels = List<int>.from(
+      (_knnModel!['training_labels'] as List).map((e) => (e as num).toInt()),
+    );
+    final trainingMeta = (_knnModel!['training_meta'] as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
 
     // Hitung jarak Euclidean ke seluruh vektor latih
     final distances = <Map<String, dynamic>>[];
     for (int i = 0; i < trainingVectors.length; i++) {
-      final tVec = (trainingVectors[i] as List).map((e) => (e as num).toDouble()).toList();
+      final tVec = (trainingVectors[i] as List)
+          .map((e) => (e as num).toDouble())
+          .toList();
       double sumSq = 0.0;
       for (int j = 0; j < xScaled.length; j++) {
         final d = xScaled[j] - tVec[j];
@@ -178,7 +194,9 @@ class AIService {
     }
 
     // Urutkan jarak terkecil
-    distances.sort((a, b) => (a['distance'] as double).compareTo(b['distance'] as double));
+    distances.sort(
+      (a, b) => (a['distance'] as double).compareTo(b['distance'] as double),
+    );
     final neighbors = distances.take(k).toList();
 
     // Voting
@@ -188,7 +206,9 @@ class AIService {
 
     final hasZeroDist = neighbors.any((n) => (n['distance'] as double) == 0.0);
     if (hasZeroDist) {
-      final zeroNeigh = neighbors.firstWhere((n) => (n['distance'] as double) == 0.0);
+      final zeroNeigh = neighbors.firstWhere(
+        (n) => (n['distance'] as double) == 0.0,
+      );
       finalLabel = zeroNeigh['label'] as int;
       score0 = finalLabel == 0 ? 1.0 : 0.0;
       score1 = finalLabel == 1 ? 1.0 : 0.0;
@@ -230,95 +250,105 @@ class AIService {
   }
 
   /// 3. Membangun Palet Rekomendasi Harmoni Warna
+
+  /// Membuat minimal 10 warna rekomendasi berdasarkan undertone
+  /// dan seluruh warna outfit yang berhasil dideteksi.
   static List<Map<String, dynamic>> generatePalette({
     required String detectedName,
     required String detectedHex,
     required double detectedHue,
     required String undertone,
     required bool isRecommended,
+    List<Map<String, dynamic>> outfitColors = const [],
   }) {
     if (_datasetOutfits == null) return [];
 
-    // Filter kandidat dataset sesuai undertone dan label_final = 1 (Direkomendasikan)
-    final candidates = _datasetOutfits!.where((row) {
-      return (row['undertone']?.toString().toLowerCase() == undertone.toLowerCase()) &&
-             (row['label_final']?.toString() == '1');
+    final tone = undertone.trim().toLowerCase();
+
+    final allCandidates = _datasetOutfits!.where((row) {
+      return row['undertone']?.toString().toLowerCase() == tone &&
+          row['label_final']?.toString() == '1';
     }).toList();
 
-    final palette = <Map<String, dynamic>>[];
+    // Utamakan warna soft/muted. Kandidat dengan saturasi sangat tinggi
+    // (umumnya neon) tidak dimasukkan ke palet.
+    final candidates = allCandidates.where((row) {
+      final hex = (row['hex_code'] ?? '').toString();
+      final hsv = _hexToHsv(hex);
+      final saturation = hsv[1];
+      final value = hsv[2];
+      return saturation <= 0.78 && value >= 0.22 && value <= 0.97;
+    }).toList();
 
-    // 1. Main Color
-    if (isRecommended) {
-      palette.add({
-        'role': 'Main',
-        'name': detectedName,
-        'hex': detectedHex,
-        'note': 'Warna pakaian Anda terdeteksi sangat cocok',
-      });
-    } else {
-      // Cari kandidat terdekat selisih Hue
-      Map<String, dynamic>? closest = _findClosestByHue(candidates, detectedHue);
-      if (closest != null) {
-        palette.add({
-          'role': 'Main',
-          'name': closest['color'] ?? detectedName,
-          'hex': closest['hex_code'] ?? detectedHex,
-          'note': 'Alternatif terdekat yang cocok',
-        });
-      } else {
-        palette.add({
-          'role': 'Main',
-          'name': detectedName,
-          'hex': detectedHex,
-          'note': 'Warna pakaian dasar',
-        });
+    // Gunakan seluruh warna outfit sebagai referensi harmoni.
+    final referenceHues = <double>[detectedHue];
+
+    for (final item in outfitColors) {
+      final hue = (item['hue'] as num?)?.toDouble();
+      if (hue != null && hue.isFinite) {
+        referenceHues.add(hue);
       }
     }
 
-    // 2. Secondary Color (Selisih Hue <= 30 derajat)
-    final secondary = _findCandidateInHueRange(candidates, detectedHue, minDiff: 5, maxDiff: 35);
-    if (secondary != null) {
-      palette.add({
-        'role': 'Secondary',
-        'name': secondary['color'],
-        'hex': secondary['hex_code'],
-        'note': 'Warna analogus selaras',
+    // Hapus hue duplikat.
+    final uniqueHues = referenceHues.toSet().toList();
+
+    // Skor kandidat berdasarkan rata-rata jarak hue
+    // terhadap semua warna outfit yang terdeteksi.
+    final ranked = candidates.map((row) {
+      final hue = double.tryParse(row['hue']?.toString() ?? '') ?? 0.0;
+
+      final averageDistance =
+          uniqueHues
+              .map((reference) => _hueDiff(hue, reference))
+              .fold<double>(0.0, (sum, value) => sum + value) /
+          uniqueHues.length;
+
+      return {'row': row, 'score': averageDistance};
+    }).toList();
+
+    ranked.sort(
+      (a, b) => (a['score'] as double).compareTo(b['score'] as double),
+    );
+
+    final result = <Map<String, dynamic>>[];
+
+    // Warna outfit asli tetap menjadi warna utama.
+    result.add({
+      'role': 'Outfit Base',
+      'name': detectedName,
+      'hex': detectedHex,
+      'note': isRecommended
+          ? 'Warna outfit terdeteksi direkomendasikan'
+          : 'Warna asli outfit sebagai acuan kombinasi',
+    });
+
+    final usedHex = <String>{detectedHex.toUpperCase()};
+
+    // Tambahkan minimal 9 warna rekomendasi berbeda.
+    for (final entry in ranked) {
+      final row = entry['row'] as Map<String, dynamic>;
+      final hex = (row['hex_code'] ?? '').toString().toUpperCase();
+
+      if (hex.isEmpty || !usedHex.add(hex)) continue;
+
+      result.add({
+        'role': 'Harmony ${result.length}',
+        'name': row['color'] ?? 'Warna',
+        'hex': hex,
+        'note': 'Rekomendasi untuk undertone $tone',
       });
+
+      if (result.length >= 10) break;
     }
 
-    // 3. Neutral Color (Saturation rendah < 25%)
-    // FIX: tidak lagi crash jika kandidat kosong
-    final neutralPool = candidates
-        .where((c) =>
-            (double.tryParse(c['saturation']?.toString() ?? '100') ?? 100) < 25)
-        .toList();
-    final Map<String, dynamic>? neutralCand = neutralPool.isNotEmpty
-        ? neutralPool.first
-        : (candidates.isNotEmpty ? candidates.first : null);
-    if (neutralCand != null) {
-      palette.add({
-        'role': 'Neutral',
-        'name': neutralCand['color'],
-        'hex': neutralCand['hex_code'],
-        'note': 'Penyeimbang tampilan',
-      });
-    }
-
-    // 4. Accent Color (Selisih Hue 140 - 220 derajat / Komplementer)
-    final accent = _findCandidateInHueRange(candidates, detectedHue, minDiff: 140, maxDiff: 220);
-    if (accent != null) {
-      palette.add({
-        'role': 'Accent',
-        'name': accent['color'],
-        'hex': accent['hex_code'],
-        'note': 'Kontras elegan memikat',
-      });
-    }
-
-    return palette;
+    return result;
   }
 
-  static Map<String, dynamic>? _findClosestByHue(List<Map<String, dynamic>> list, double targetHue) {
+  static Map<String, dynamic>? _findClosestByHue(
+    List<Map<String, dynamic>> list,
+    double targetHue,
+  ) {
     if (list.isEmpty) return null;
     Map<String, dynamic>? best;
     double minDiff = double.infinity;
@@ -349,10 +379,255 @@ class AIService {
     return null;
   }
 
+  static List<double> _hexToHsv(String input) {
+    var hex = input.replaceAll('#', '').trim();
+    if (hex.length == 3) {
+      hex = hex.split('').map((c) => '$c$c').join();
+    }
+    if (hex.length != 6) return [0.0, 0.0, 1.0];
+
+    final r = int.tryParse(hex.substring(0, 2), radix: 16);
+    final g = int.tryParse(hex.substring(2, 4), radix: 16);
+    final b = int.tryParse(hex.substring(4, 6), radix: 16);
+    if (r == null || g == null || b == null) return [0.0, 0.0, 1.0];
+
+    final rn = r / 255.0;
+    final gn = g / 255.0;
+    final bn = b / 255.0;
+    final maxValue = max(rn, max(gn, bn));
+    final minValue = min(rn, min(gn, bn));
+    final delta = maxValue - minValue;
+
+    double hue = 0.0;
+    if (delta != 0) {
+      if (maxValue == rn) {
+        hue = 60.0 * (((gn - bn) / delta) % 6);
+      } else if (maxValue == gn) {
+        hue = 60.0 * (((bn - rn) / delta) + 2);
+      } else {
+        hue = 60.0 * (((rn - gn) / delta) + 4);
+      }
+    }
+    if (hue < 0) hue += 360.0;
+
+    final saturation = maxValue == 0 ? 0.0 : delta / maxValue;
+    return [hue, saturation, maxValue];
+  }
+
   static double _hueDiff(double h1, double h2) {
     final d = (h1 - h2).abs() % 360.0;
     return d > 180.0 ? 360.0 - d : d;
   }
 
-  static List<Map<String, dynamic>> get modelComparisons => _modelComparisons ?? [];
+  /// Evaluasi lokal menggunakan sampel testing terdekat dengan input.
+  /// Kedua model diuji pada sampel yang sama.
+  /// Confusion matrix: [[TN, FP], [FN, TP]].
+  static List<Map<String, dynamic>> evaluateModelsForInput(
+    List<double> inputFeatures, {
+    int sampleCount = 10,
+  }) {
+    if (_testResults == null || _testResults!.isEmpty) return [];
+    if (_knnModel == null) return [];
+
+    final mean = List<double>.from(
+      (_knnModel!['scaler']['mean'] as List).map((e) => (e as num).toDouble()),
+    );
+
+    final scale = List<double>.from(
+      (_knnModel!['scaler']['scale'] as List).map((e) => (e as num).toDouble()),
+    );
+
+    // Standarisasi input agar fitur RGB, HSV, dan undertone
+    // memiliki skala perbandingan yang konsisten.
+    final normalizedInput = <double>[];
+
+    for (int i = 0; i < inputFeatures.length; i++) {
+      final s = scale[i] == 0.0 ? 1.0 : scale[i];
+      normalizedInput.add((inputFeatures[i] - mean[i]) / s);
+    }
+
+    // Cari sampel testing yang paling dekat dengan input.
+    final rankedSamples = <Map<String, dynamic>>[];
+
+    for (final sample in _testResults!) {
+      final features = (sample['features'] as List)
+          .map((e) => (e as num).toDouble())
+          .toList();
+
+      double sumSq = 0.0;
+
+      for (int i = 0; i < normalizedInput.length; i++) {
+        final s = scale[i] == 0.0 ? 1.0 : scale[i];
+        final normalizedTest = (features[i] - mean[i]) / s;
+        final diff = normalizedInput[i] - normalizedTest;
+        sumSq += diff * diff;
+      }
+
+      rankedSamples.add({'sample': sample, 'distance': sqrt(sumSq)});
+    }
+
+    rankedSamples.sort(
+      (a, b) => (a['distance'] as double).compareTo(b['distance'] as double),
+    );
+
+    final selectedSamples = rankedSamples
+        .take(sampleCount.clamp(1, _testResults!.length))
+        .toList();
+
+    final results = <Map<String, dynamic>>[];
+
+    for (final modelName in ['Decision Tree', 'KNN']) {
+      int tn = 0, fp = 0, fn = 0, tp = 0;
+
+      for (final entry in selectedSamples) {
+        final sample = entry['sample'] as Map<String, dynamic>;
+
+        final features = (sample['features'] as List)
+            .map((e) => (e as num).toDouble())
+            .toList();
+
+        final actual = (sample['actual'] as num).toInt();
+
+        final predicted = modelName == 'Decision Tree'
+            ? predictDecisionTree(features)['label'] as int
+            : predictKNN(features)['label'] as int;
+
+        if (actual == 0 && predicted == 0) {
+          tn++;
+        } else if (actual == 0 && predicted == 1) {
+          fp++;
+        } else if (actual == 1 && predicted == 0) {
+          fn++;
+        } else {
+          tp++;
+        }
+      }
+
+      final total = tn + fp + fn + tp;
+      final accuracy = total > 0 ? (tn + tp) / total : 0.0;
+      final precision = tp + fp > 0 ? tp / (tp + fp) : 0.0;
+      final recall = tp + fn > 0 ? tp / (tp + fn) : 0.0;
+      final f1 = precision + recall > 0
+          ? 2 * precision * recall / (precision + recall)
+          : 0.0;
+
+      results.add({
+        'model': modelName,
+        'accuracy': accuracy,
+        'precision': precision,
+        'recall': recall,
+        'f1': f1,
+        'confusion_matrix': [
+          [tn, fp],
+          [fn, tp],
+        ],
+        'sample_count': total,
+        'evaluation_scope': 'Local testing - nearest samples',
+      });
+    }
+
+    return results;
+  }
+
+  /// Memilih model terbaik dari evaluasi lokal data testing.
+  static String bestModelForInput(List<double> inputFeatures) {
+    final results = evaluateModelsForInput(inputFeatures);
+
+    if (results.isEmpty) return 'KNN';
+
+    results.sort((a, b) {
+      int compare = (b['f1'] as double).compareTo(a['f1'] as double);
+      if (compare != 0) return compare;
+
+      compare = (b['accuracy'] as double).compareTo(a['accuracy'] as double);
+      if (compare != 0) return compare;
+
+      return (b['recall'] as double).compareTo(a['recall'] as double);
+    });
+
+    return results.first['model'] as String;
+  }
+
+  /// Evaluasi kedua model menggunakan seluruh data testing berlabel aktual.
+  /// Confusion matrix: [[TN, FP], [FN, TP]].
+  static List<Map<String, dynamic>> evaluateModelsOnTestSet() {
+    if (_testResults == null || _testResults!.isEmpty) return [];
+
+    final results = <Map<String, dynamic>>[];
+
+    for (final modelName in ['Decision Tree', 'KNN']) {
+      int tn = 0, fp = 0, fn = 0, tp = 0;
+
+      for (final sample in _testResults!) {
+        final features = (sample['features'] as List)
+            .map((e) => (e as num).toDouble())
+            .toList();
+
+        final actual = (sample['actual'] as num).toInt();
+
+        // Jalankan inferensi menggunakan model yang sedang dimuat.
+        final predicted = modelName == 'Decision Tree'
+            ? (predictDecisionTree(features)['label'] as int)
+            : (predictKNN(features)['label'] as int);
+
+        if (actual == 0 && predicted == 0) {
+          tn++;
+        } else if (actual == 0 && predicted == 1) {
+          fp++;
+        } else if (actual == 1 && predicted == 0) {
+          fn++;
+        } else {
+          tp++;
+        }
+      }
+
+      final total = tn + fp + fn + tp;
+      final accuracy = total > 0 ? (tn + tp) / total : 0.0;
+      final precision = tp + fp > 0 ? tp / (tp + fp) : 0.0;
+      final recall = tp + fn > 0 ? tp / (tp + fn) : 0.0;
+      final f1 = precision + recall > 0
+          ? 2 * precision * recall / (precision + recall)
+          : 0.0;
+
+      results.add({
+        'model': modelName,
+        'accuracy': accuracy,
+        'precision': precision,
+        'recall': recall,
+        'f1': f1,
+        'confusion_matrix': [
+          [tn, fp],
+          [fn, tp],
+        ],
+        'sample_count': total,
+      });
+    }
+
+    return results;
+  }
+
+  /// Model terbaik dipilih berdasarkan F1, Accuracy, kemudian Recall.
+  static String get bestModel {
+    final results = evaluateModelsOnTestSet();
+    if (results.isEmpty) return 'KNN';
+
+    results.sort((a, b) {
+      int compare = (b['f1'] as double).compareTo(a['f1'] as double);
+      if (compare != 0) return compare;
+
+      compare = (b['accuracy'] as double).compareTo(a['accuracy'] as double);
+      if (compare != 0) return compare;
+
+      return (b['recall'] as double).compareTo(a['recall'] as double);
+    });
+
+    return results.first['model'] as String;
+  }
+
+  static List<Map<String, dynamic>> get modelComparisons =>
+      evaluateModelsOnTestSet();
+
+  static Map<String, dynamic>? get evaluationMetadata => _metadata;
+
+  static int get testingSampleCount => _testResults?.length ?? 0;
 }
