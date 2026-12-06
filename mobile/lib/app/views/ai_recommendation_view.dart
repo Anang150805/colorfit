@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile/app/controllers/ai_recommendation_controller.dart';
 import 'package:mobile/app/core/theme.dart';
 import 'package:mobile/app/core/utils.dart';
+import 'package:mobile/app/models/history_item.dart';
 import 'package:mobile/app/routes/app_routes.dart';
 import 'package:mobile/app/widgets/app_card.dart';
 import 'package:mobile/app/widgets/gradient_background.dart';
@@ -13,6 +15,40 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
   const AiRecommendationView({super.key});
 
   static const Color _deepPurple = Color(0xFF6A3FA8);
+
+  List<_DisplayDetectedItem> _getDisplayItems() {
+    final activeItems = controller.detectionResult?.detectedItems;
+    if (activeItems != null && activeItems.isNotEmpty) {
+      return activeItems
+          .map(
+            (it) => _DisplayDetectedItem(
+              item: it.item,
+              colorName: it.colorName,
+              hex: it.hex,
+              confidence: it.confidence,
+              cropBytes: it.cropImageBytes,
+            ),
+          )
+          .toList();
+    }
+
+    final savedItems = controller.savedVisionSummary?.items;
+    if (savedItems != null && savedItems.isNotEmpty) {
+      return savedItems
+          .map(
+            (it) => _DisplayDetectedItem(
+              item: it.item,
+              colorName: it.colorName,
+              hex: it.hex,
+              confidence: it.confidence,
+              cropBytes: const [],
+            ),
+          )
+          .toList();
+    }
+
+    return const [];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,15 +182,24 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Ringkasan hasil Computer Vision dari halaman VisiKom
-  // ---------------------------------------------------------------------------
   Widget _buildDetectionSummaryCard() {
     final result = controller.detectionResult;
-    final items = result?.detectedItems ?? const [];
+    final saved = controller.savedVisionSummary;
+    final items = _getDisplayItems();
     final imageBytes =
         result?.annotatedImageBytes ?? controller.originalImageBytes;
     final localPath = controller.localImagePath.value;
+
+    final double? heightCm = result?.estimatedHeightCm ??
+        ((saved != null && saved.estimatedHeightCm > 0)
+            ? saved.estimatedHeightCm
+            : null);
+    final int? poseVisible = result?.poseResult.visibleCount ??
+        ((saved != null && saved.poseTotalCount > 0)
+            ? saved.poseVisibleCount
+            : null);
+    final int poseTotal =
+        result?.poseResult.totalCount ?? saved?.poseTotalCount ?? 17;
 
     Widget image;
     if (imageBytes != null && imageBytes.isNotEmpty) {
@@ -237,7 +282,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                     const SizedBox(height: 9),
                     if (items.isEmpty)
                       const Text(
-                        'Detail item VisiKom tidak tersedia pada data ini.',
+                        'Detail item VisiKom tidak tersedia pada data riwayat lama.',
                         style: TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 11,
@@ -272,18 +317,20 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                           ),
                         ),
                       ),
-                    if (result != null) ...[
+                    if (heightCm != null) ...[
                       const SizedBox(height: 5),
                       _infoMetric(
                         Icons.height_rounded,
                         'Estimasi tinggi badan',
-                        '${result.estimatedHeightCm.toStringAsFixed(1)} cm',
+                        '${heightCm.toStringAsFixed(1)} cm',
                       ),
+                    ],
+                    if (poseVisible != null) ...[
                       const SizedBox(height: 7),
                       _infoMetric(
                         Icons.accessibility_new_rounded,
                         'Kualitas pose',
-                        '${result.poseResult.visibleCount}/${result.poseResult.totalCount} keypoints',
+                        '$poseVisible/$poseTotal keypoints',
                       ),
                     ],
                   ],
@@ -336,11 +383,8 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Warna hasil ekstraksi per item dari VisiKom
-  // ---------------------------------------------------------------------------
   Widget _buildDetectedItemColorsSection() {
-    final items = controller.detectionResult?.detectedItems ?? const [];
+    final items = _getDisplayItems();
 
     return AppCard(
       padding: const EdgeInsets.all(14),
@@ -394,9 +438,9 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                           child: SizedBox(
                             width: 76,
                             height: 70,
-                            child: item.cropImageBytes.isNotEmpty
+                            child: item.cropBytes.isNotEmpty
                                 ? Image.memory(
-                                    item.cropImageBytes,
+                                    Uint8List.fromList(item.cropBytes),
                                     fit: BoxFit.cover,
                                   )
                                 : Container(
@@ -466,9 +510,6 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // 2. Decision Tree
-  // ---------------------------------------------------------------------------
   Widget _buildDecisionTreeSection() {
     final dt = controller.dtResult.value;
     final dtLabel = dt['label'] as int? ?? 0;
@@ -507,7 +548,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
       children.add(_flowArrow(goesLeft ? 'Ya' : 'Tidak'));
       children.add(
         _flowNode(
-          '${step['feature']} Ã¢â€°Â¤ $thresh ?',
+          '${step['feature']} \u2264 $thresh ?',
           bg: AppTheme.primaryGradientStart.withOpacity(0.10),
           border: AppTheme.primaryGradientStart.withOpacity(0.45),
           sub: 'nilai Anda: $val',
@@ -621,9 +662,6 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // 3. KNN
-  // ---------------------------------------------------------------------------
   Widget _buildKnnSection() {
     final knn = controller.knnResult.value;
     final knnLabel = knn['label'] as int? ?? 0;
@@ -672,7 +710,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
             ),
             ...neighbors.asMap().entries.map((entry) {
               final idx = entry.key + 1;
-              final n = Map<String, dynamic>.from(entry.value as Map);
+              final n = JsonMap.from(entry.value as Map);
               final name = n['name']?.toString() ?? 'Warna';
               final hex = n['hex']?.toString() ?? '#888888';
               final dist = (n['distance'] as num?)?.toStringAsFixed(3) ?? '-';
@@ -769,12 +807,9 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // 4. Perbandingan Model
-  // ---------------------------------------------------------------------------
   Widget _buildModelComparisonSection() {
     final comps = controller.modelComparisons;
-    final Map<String, dynamic> dtComp = comps.firstWhere(
+    final JsonMap dtComp = comps.firstWhere(
       (c) => c['model'] == 'Decision Tree',
       orElse: () => <String, dynamic>{
         'accuracy': 0.0,
@@ -783,7 +818,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
         'f1': 0.0,
       },
     );
-    final Map<String, dynamic> knnComp = comps.firstWhere(
+    final JsonMap knnComp = comps.firstWhere(
       (c) => c['model'] == 'KNN',
       orElse: () => <String, dynamic>{
         'accuracy': 0.0,
@@ -793,8 +828,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
       },
     );
 
-    double v(Map<String, dynamic> m, String k, double d) =>
-        (m[k] as num?)?.toDouble() ?? d;
+    double v(JsonMap m, String k, double d) => (m[k] as num?)?.toDouble() ?? d;
 
     return AppCard(
       padding: const EdgeInsets.all(14),
@@ -938,20 +972,12 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // 5. Hasil Rekomendasi Akhir
-  // ---------------------------------------------------------------------------
-
-  // ---------------------------------------------------------------------------
-  // 5. HASIL REKOMENDASI AKHIR - COLORFIT PALETTE
-  // ---------------------------------------------------------------------------
-
   Widget _buildFinalRecommendationSection() {
     final prediction = controller.selectedResult.value;
     final isRecommended = (prediction['label'] as int? ?? 0) == 1;
     final colors = controller.palette.toList();
 
-    final combinations = <List<Map<String, dynamic>>>[];
+    final List<List<JsonMap>> combinations = [];
 
     for (int i = 0; i < colors.length; i += 5) {
       final finish = (i + 5).clamp(0, colors.length);
@@ -1025,7 +1051,6 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
               ],
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -1033,16 +1058,14 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                 Text(
                   'YOUR PERFECT COLOUR PALETTE BY ${controller.bestModel.value}',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color(0xFF3A1F66),
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.3,
                   ),
                 ),
-
                 const SizedBox(height: 5),
-
                 Text(
                   'Personalized for ${controller.undertone.capitalizeFirst} undertone',
                   textAlign: TextAlign.center,
@@ -1051,9 +1074,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                     fontSize: 11,
                   ),
                 ),
-
                 const SizedBox(height: 18),
-
                 if (combinations.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(20),
@@ -1072,9 +1093,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                       ),
                     );
                   }),
-
                 const SizedBox(height: 3),
-
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(13),
@@ -1138,9 +1157,6 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Model terbaik berdasarkan evaluasi model yang sama-sama ditampilkan di atas
-  // ---------------------------------------------------------------------------
   Widget _buildBestModelSection() {
     final selected = controller.bestModel.value;
     final selectedComp = controller.modelComparisons.firstWhere(
@@ -1207,11 +1223,8 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Rekomendasi warna per item berdasarkan warna pada palet akhir
-  // ---------------------------------------------------------------------------
   Widget _buildOutfitRecommendationSection() {
-    final detectedItems = controller.detectionResult?.detectedItems ?? const [];
+    final detectedItems = _getDisplayItems();
     final recommendedColors = controller.palette
         .where((color) => color['role']?.toString() != 'Outfit Base')
         .toList();
@@ -1250,8 +1263,6 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                 final second =
                     recommendedColors[(index * 2 + 1) %
                         recommendedColors.length];
-                final firstHex = first['hex']?.toString() ?? '#FFFFFF';
-                final secondHex = second['hex']?.toString() ?? '#EEEEEE';
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 9),
@@ -1268,9 +1279,9 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
                         child: SizedBox(
                           width: 48,
                           height: 52,
-                          child: item.cropImageBytes.isNotEmpty
+                          child: item.cropBytes.isNotEmpty
                               ? Image.memory(
-                                  item.cropImageBytes,
+                                  Uint8List.fromList(item.cropBytes),
                                   fit: BoxFit.cover,
                                 )
                               : Container(
@@ -1354,9 +1365,8 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // Satu kombinasi berisi maksimal lima warna.
   Widget _buildPaletteCombination(
-    List<Map<String, dynamic>> colors,
+    List<JsonMap> colors,
     int number,
   ) {
     return Container(
@@ -1394,9 +1404,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
               ),
             ],
           ),
-
           const SizedBox(height: 13),
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: colors.map((item) {
@@ -1408,8 +1416,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
     );
   }
 
-  // Swatch warna dengan nama dan HEX.
-  Widget _buildPaletteSwatch(Map<String, dynamic> item) {
+  Widget _buildPaletteSwatch(JsonMap item) {
     final hex = item['hex']?.toString() ?? '#FFFFFF';
     final name = item['name']?.toString() ?? 'Warna';
     final color = AppUtils.hexToColor(hex);
@@ -1428,9 +1435,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
               ),
             ),
           ),
-
           const SizedBox(height: 7),
-
           SizedBox(
             height: 27,
             child: Center(
@@ -1448,9 +1453,7 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
               ),
             ),
           ),
-
           const SizedBox(height: 3),
-
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -1468,9 +1471,22 @@ class AiRecommendationView extends GetView<AiRecommendationController> {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Kartu yang bisa dibuka/ditutup
-// -----------------------------------------------------------------------------
+class _DisplayDetectedItem {
+  final String item;
+  final String colorName;
+  final String hex;
+  final double confidence;
+  final List<int> cropBytes;
+
+  const _DisplayDetectedItem({
+    required this.item,
+    required this.colorName,
+    required this.hex,
+    required this.confidence,
+    required this.cropBytes,
+  });
+}
+
 class _CollapsibleCard extends StatefulWidget {
   final IconData icon;
   final Color iconColor;

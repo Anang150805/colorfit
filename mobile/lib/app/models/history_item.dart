@@ -1,15 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Model Riwayat Analisis Pakaian yang tersimpan di Firestore dan lokal.
-/// Struktur dokumen Firestore:
-///   users/{uid}/histories/{id}
-/// Catatan: Dokumen ringan (<1 MiB), tanpa menyimpan base64 gambar.
+typedef JsonMap = Map<String, dynamic>;
+
 class HistoryItem {
   final String id;
   final String undertone;
   final DetectedColor detected;
   final AiResult? ai;
-  final String? imageFileName; // Nama file foto lokal di history_images/
+  final VisionSummaryData? visionSummary;
+  final String? imageFileName;
   final DateTime createdAt;
 
   HistoryItem({
@@ -17,11 +16,12 @@ class HistoryItem {
     required this.undertone,
     required this.detected,
     this.ai,
+    this.visionSummary,
     this.imageFileName,
     required this.createdAt,
   });
 
-  factory HistoryItem.fromMap(Map<String, dynamic> map, String docId) {
+  factory HistoryItem.fromMap(JsonMap map, String docId) {
     DateTime parsedDate = DateTime.now();
     if (map['createdAt'] is Timestamp) {
       parsedDate = (map['createdAt'] as Timestamp).toDate();
@@ -30,8 +30,8 @@ class HistoryItem {
     }
 
     DetectedColor detectedColor;
-    if (map['detected'] is Map<String, dynamic>) {
-      detectedColor = DetectedColor.fromMap(map['detected'] as Map<String, dynamic>);
+    if (map['detected'] is Map) {
+      detectedColor = DetectedColor.fromMap(JsonMap.from(map['detected'] as Map));
     } else {
       detectedColor = DetectedColor(
         name: 'Warna Pakaian',
@@ -43,8 +43,13 @@ class HistoryItem {
     }
 
     AiResult? aiResult;
-    if (map['ai'] is Map<String, dynamic>) {
-      aiResult = AiResult.fromMap(map['ai'] as Map<String, dynamic>);
+    if (map['ai'] is Map) {
+      aiResult = AiResult.fromMap(JsonMap.from(map['ai'] as Map));
+    }
+
+    VisionSummaryData? visionData;
+    if (map['visionSummary'] is Map) {
+      visionData = VisionSummaryData.fromMap(JsonMap.from(map['visionSummary'] as Map));
     }
 
     return HistoryItem(
@@ -52,23 +57,92 @@ class HistoryItem {
       undertone: map['undertone']?.toString() ?? 'warm',
       detected: detectedColor,
       ai: aiResult,
+      visionSummary: visionData,
       imageFileName: map['imageFileName']?.toString(),
       createdAt: parsedDate,
     );
   }
 
-  Map<String, dynamic> toMap({bool useServerTimestamp = true}) {
+  JsonMap toMap({bool useServerTimestamp = true}) {
     return {
       'undertone': undertone,
       'detected': detected.toMap(),
       if (ai != null) 'ai': ai!.toMap(),
+      if (visionSummary != null) 'visionSummary': visionSummary!.toMap(),
       'imageFileName': imageFileName,
       'createdAt': useServerTimestamp ? FieldValue.serverTimestamp() : createdAt.toIso8601String(),
     };
   }
 }
 
-/// Data detail warna yang terdeteksi dari Computer Vision
+class VisionSummaryData {
+  final List<SavedDetectedItem> items;
+  final double estimatedHeightCm;
+  final int poseVisibleCount;
+  final int poseTotalCount;
+
+  VisionSummaryData({
+    required this.items,
+    required this.estimatedHeightCm,
+    required this.poseVisibleCount,
+    required this.poseTotalCount,
+  });
+
+  factory VisionSummaryData.fromMap(JsonMap map) {
+    final rawItems = (map['items'] as List<dynamic>?) ?? [];
+    return VisionSummaryData(
+      items: rawItems
+          .whereType()
+          .map((e) => SavedDetectedItem.fromMap(JsonMap.from(e)))
+          .toList(),
+      estimatedHeightCm: (map['estimatedHeightCm'] as num?)?.toDouble() ?? 0.0,
+      poseVisibleCount: (map['poseVisibleCount'] as num?)?.toInt() ?? 0,
+      poseTotalCount: (map['poseTotalCount'] as num?)?.toInt() ?? 17,
+    );
+  }
+
+  JsonMap toMap() {
+    return {
+      'items': items.map((e) => e.toMap()).toList(),
+      'estimatedHeightCm': estimatedHeightCm,
+      'poseVisibleCount': poseVisibleCount,
+      'poseTotalCount': poseTotalCount,
+    };
+  }
+}
+
+class SavedDetectedItem {
+  final String item;
+  final String colorName;
+  final String hex;
+  final double confidence;
+
+  SavedDetectedItem({
+    required this.item,
+    required this.colorName,
+    required this.hex,
+    required this.confidence,
+  });
+
+  factory SavedDetectedItem.fromMap(JsonMap map) {
+    return SavedDetectedItem(
+      item: map['item']?.toString() ?? 'Item',
+      colorName: map['colorName']?.toString() ?? 'Warna',
+      hex: map['hex']?.toString() ?? '#FFFFFF',
+      confidence: (map['confidence'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+
+  JsonMap toMap() {
+    return {
+      'item': item,
+      'colorName': colorName,
+      'hex': hex,
+      'confidence': confidence,
+    };
+  }
+}
+
 class DetectedColor {
   final String name;
   final String hex;
@@ -86,7 +160,7 @@ class DetectedColor {
     this.deltaE = 0.0,
   });
 
-  factory DetectedColor.fromMap(Map<String, dynamic> map) {
+  factory DetectedColor.fromMap(JsonMap map) {
     return DetectedColor(
       name: map['name']?.toString() ?? 'Warna Pakaian',
       hex: map['hex']?.toString() ?? '#FFFFFF',
@@ -97,7 +171,7 @@ class DetectedColor {
     );
   }
 
-  Map<String, dynamic> toMap() {
+  JsonMap toMap() {
     return {
       'name': name,
       'hex': hex,
@@ -109,13 +183,12 @@ class DetectedColor {
   }
 }
 
-/// Hasil inferensi Machine Learning (Decision Tree + KNN)
 class AiResult {
-  final int dtLabel; // 0 = Tidak Cocok, 1 = Cocok
-  final int knnLabel; // 0 = Tidak Cocok, 1 = Cocok
+  final int dtLabel;
+  final int knnLabel;
   final double knnScore1;
-  final String recommendation; // Penjelasan ringkas
-  final List<Map<String, dynamic>>? comboPalettes;
+  final String recommendation;
+  final List<JsonMap>? comboPalettes;
 
   AiResult({
     required this.dtLabel,
@@ -127,17 +200,19 @@ class AiResult {
 
   bool get isRecommended => knnLabel == 1;
 
-  factory AiResult.fromMap(Map<String, dynamic> map) {
+  factory AiResult.fromMap(JsonMap map) {
     return AiResult(
       dtLabel: (map['dtLabel'] as num?)?.toInt() ?? 0,
       knnLabel: (map['knnLabel'] as num?)?.toInt() ?? 0,
       knnScore1: (map['knnScore1'] as num?)?.toDouble() ?? 0.0,
       recommendation: map['recommendation']?.toString() ?? '',
-      comboPalettes: (map['comboPalettes'] as List<dynamic>?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+      comboPalettes: (map['comboPalettes'] as List<dynamic>?)
+          ?.map((e) => JsonMap.from(e as Map))
+          .toList(),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  JsonMap toMap() {
     return {
       'dtLabel': dtLabel,
       'knnLabel': knnLabel,

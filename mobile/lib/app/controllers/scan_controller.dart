@@ -19,6 +19,7 @@ class ScanController extends GetxController with WidgetsBindingObserver {
   final RxBool isProcessing = false.obs;
   final RxString errorMessage = ''.obs;
 
+  bool _isInitializing = false;
   String undertone = AppConstants.undertoneWarm;
 
   // Input Demografi untuk Model Estimasi Tinggi Badan (Dataset Terlatih)
@@ -80,23 +81,31 @@ class ScanController extends GetxController with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (cameraController == null || !cameraController!.value.isInitialized) return;
     if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
-      _disposeCamera();
+      if (cameraController != null && cameraController!.value.isInitialized) {
+        _disposeCamera();
+      }
     } else if (state == AppLifecycleState.resumed) {
-      initCamera();
+      if (Get.currentRoute == Routes.SCAN ||
+          (cameraController == null && capturedBytesForRoi.value == null)) {
+        initCamera();
+      }
     }
   }
 
   Future<void> _disposeCamera() async {
     isCameraInitialized.value = false;
     isFlashOn.value = false;
-    await cameraController?.dispose();
+    final oldController = cameraController;
     cameraController = null;
+    await oldController?.dispose();
   }
 
   /// Inisialisasi Kamera dengan ResolutionPreset.high
   Future<void> initCamera() async {
+    if (_isInitializing) return;
+    _isInitializing = true;
+
     errorMessage.value = '';
     isCameraInitialized.value = false;
 
@@ -114,13 +123,14 @@ class ScanController extends GetxController with WidgetsBindingObserver {
         orElse: () => cameras.first,
       );
 
-      cameraController = CameraController(
+      final newController = CameraController(
         backCam,
         ResolutionPreset.high,
         enableAudio: false,
       );
 
-      await cameraController!.initialize();
+      await newController.initialize();
+      cameraController = newController;
       isCameraInitialized.value = true;
     } on CameraException catch (e) {
       if (e.code == 'CameraAccessDenied' ||
@@ -132,6 +142,8 @@ class ScanController extends GetxController with WidgetsBindingObserver {
       }
     } catch (e) {
       errorMessage.value = 'Terjadi kesalahan kamera: $e';
+    } finally {
+      _isInitializing = false;
     }
   }
 
@@ -173,7 +185,12 @@ class ScanController extends GetxController with WidgetsBindingObserver {
 
     try {
       final xFile = await _picker.pickImage(source: ImageSource.gallery);
-      if (xFile == null) return;
+      if (xFile == null) {
+        if (cameraController == null || !cameraController!.value.isInitialized) {
+          await initCamera();
+        }
+        return;
+      }
 
       final bytes = await xFile.readAsBytes();
       capturedBytesForRoi.value = bytes;
@@ -187,6 +204,9 @@ class ScanController extends GetxController with WidgetsBindingObserver {
   /// Batalkan ROI dan kembali ke pratinjau kamera
   void cancelRoi() {
     capturedBytesForRoi.value = null;
+    if (cameraController == null || !cameraController!.value.isInitialized) {
+      initCamera();
+    }
   }
 
   /// Proses gambar dengan gender & age pengguna untuk dataset tinggi badan
@@ -206,17 +226,18 @@ class ScanController extends GetxController with WidgetsBindingObserver {
         age: selectedAge.value,
       );
 
-      // Tutup layar ROI
+      await _disposeCamera();
       capturedBytesForRoi.value = null;
 
-      // Navigasi ke Halaman Hasil Deteksi
-      Get.toNamed(
+      await Get.toNamed(
         Routes.DETECT_RESULT,
         arguments: {
           'detectionResult': result,
           'undertone': undertone,
         },
       );
+
+      await initCamera();
     } catch (e) {
       Get.snackbar('Gagal Memproses Gambar', e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
     } finally {

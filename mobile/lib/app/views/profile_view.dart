@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile/app/controllers/profile_controller.dart';
 import 'package:mobile/app/core/theme.dart';
-import 'package:mobile/app/core/utils.dart';
 import 'package:mobile/app/routes/app_routes.dart';
 import 'package:mobile/app/widgets/app_card.dart';
 import 'package:mobile/app/widgets/gradient_background.dart';
@@ -91,44 +90,59 @@ class ProfileView extends GetView<ProfileController> {
       final undertone = controller.undertone;
       final count = controller.analysisCount;
 
-      return Row(
-        children: [
-          Expanded(
-            child: AppCard(
-              padding: const EdgeInsets.all(16),
-              onTap: () => Get.toNamed(Routes.UNDERTONE),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Undertone Kulit', style: TextStyle(color: AppTheme.textMuted, fontSize: 11)),
-                  const SizedBox(height: 8),
-                  UndertoneChip(undertone: undertone),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: AppCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Total Analisis', style: TextStyle(color: AppTheme.textMuted, fontSize: 11)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$count Foto',
-                    style: const TextStyle(
-                      color: AppTheme.textNavy,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: AppCard(
+                padding: const EdgeInsets.all(16),
+                onTap: () => Get.toNamed(Routes.UNDERTONE),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Undertone Kulit',
+                      style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: UndertoneChip(undertone: undertone),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Total Analisis',
+                      style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '$count Foto',
+                      style: const TextStyle(
+                        color: AppTheme.textNavy,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     });
   }
